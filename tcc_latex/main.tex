@@ -1,0 +1,151 @@
+%% =========================================================================
+%% UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO - UFES
+%% TRABALHO DE CONCLUSÃO DE CURSO (TCC)
+%% AUTOR: Erik Estevam
+%% FORMATO: ABNT NBR 14724 / abnTeX2
+%% COMPATÍVEL COM TEXSTUDIO E PDFLATEX
+%% =========================================================================
+
+\documentclass[
+	12pt,				% Tamanho da fonte
+	openright,			% Capítulos começam em página ímpar
+	twoside,			% Para impressão em frente e verso
+	a4paper,			% Tamanho do papel
+	english,			% Idioma adicional para abstract
+	brazilian			% Idioma principal do documento
+]{abntex2}
+
+% --- PACOTES BÁSICOS ---
+\usepackage{lmodern}			% Usa a fonte Latin Modern			
+\usepackage[T1]{fontenc}		% Seleção de códigos de fonte
+\usepackage[utf8]{inputenc}		% Codificação do documento (conversão automática dos acentos)
+\usepackage{indentfirst}		% Indenta o primeiro parágrafo de cada seção
+\usepackage{color}				% Controle das cores
+\usepackage{graphicx}			% Inclusão de gráficos e figuras
+\usepackage{microtype} 			% Para melhorias de justificação
+\usepackage{amsmath,amssymb}	% Símbolos e fórmulas matemáticas
+\usepackage{booktabs}			% Linhas de alta qualidade para tabelas (toprule, midrule, bottomrule)
+\usepackage{tabularx}			% Tabelas com largura controlada
+\usepackage{multirow}			% Células mescladas em tabelas
+\usepackage{float}				% Controle de posição de figuras e tabelas
+\usepackage{caption}			% Customização de legendas
+
+% --- PACOTES DE CITAÇÕES ---
+\usepackage[brazilian,hyperpageref]{backref}	 % Páginas com as citações na bibliografia
+\usepackage[alf,abnt-emphasize=bf,abnt-etal-list=3]{abntex2cite}	% Citações padrão ABNT (Autor, Data)
+
+% --- CONFIGURAÇÕES DE LINKS E PDF ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdfauthor={Erik Estevam},
+    pdftitle={Previsão de Demanda no Varejo de Moda com Machine Learning e Fontes Externas},
+    pdfsubject={Trabalho de Conclusão de Curso - UFES},
+    pdfkeywords={Previsão de Demanda, Machine Learning, XGBoost, Varejo Têxtil, Sazonalidade, Clima, INMET, IBGE}
+}
+
+% --- CONFIGURAÇÕES DE DADOS DO TRABALHO ---
+\titulo{PREVISÃO DE DEMANDA NO VAREJO DE MODA COM MACHINE LEARNING E FONTES EXTERNAS: \\ \large Uma Abordagem Hierárquica Aplicada ao Planejamento e Controle de Produção}
+\autor{Erik Estevam}
+\local{Vitória, ES}
+\data{2026}
+\instituicao{
+  UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO -- UFES
+  \par
+  CENTRO TECNOLÓGICO
+  \par
+  CURSO DE GRADUAÇÃO
+}
+\tipotrabalho{Trabalho de Conclusão de Curso (Graduação)}
+\preambulo{Trabalho de Conclusão de Curso apresentado à Universidade Federal do Espírito Santo como requisito parcial para a obtenção do grau de Bacharel.}
+
+% --- COMPILAÇÃO DE ÍNDICES E ESPAÇAMENTOS ---
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+% =========================================================================
+% INÍCIO DO DOCUMENTO
+% =========================================================================
+\begin{document}
+\selectlanguage{brazilian}
+\frenchspacing 
+
+% -------------------------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% -------------------------------------------------------------------------
+\imprimircapa
+\imprimirfolhaderosto*
+
+% --- RESUMO EM PORTUGUÊS ---
+\begin{resumo}
+A indústria da moda e confecção no Brasil é caracterizada por ciclos de vida curtos de produto, alta incerteza de demanda e forte sensibilidade a fatores climáticos e macroeconômicos. Este Trabalho de Conclusão de Curso desenvolve e avalia um sistema preditivo hierárquico baseado em Gradient Boosted Trees (\textit{Extreme Gradient Boosting} -- XGBoost), integrando os dados operacionais de um sistema ERP fabril com fontes externas abertas de meteorologia diária (INMET) e indicadores macroeconômicos de volume de vendas no varejo de tecidos e vestuário (IBGE/PMC). A base de dados consolidada cobre mais de 1,2 milhão de registros transacionais entre 2024 e outubro de 2026 de cinco filiais comerciais e da fábrica matriz. Com o emprego de divisão temporal estrita (\textit{walk-forward out-of-time}), os modelos foram treinados e validados retrospectivamente em horizontes de 1 a 4 semanas à frente nos níveis de Linha Macro, Coleção e Modelo. Os resultados empíricos demonstram acurácia agregada de 99,75\% para a categoria de Moda Praia no período cego de lançamento (5.528 peças previstas contra 5.542 observadas) e Erro Médio Absoluto (MAE) semanal de apenas 1,30 peças por modelo. Em Moda Fitness, projetou-se uma demanda quadrimestral de 14.900 peças para o período de Dezembro/2026 a Março/2027, identificando um déficit de corte de 1.603 peças na nova coleção de lançamento que evita rupturas no pós-carnaval. O trabalho comprova a viabilidade de orientar o Planejamento e Controle de Produção (PCP) por aprendizado de máquina e variáveis meteorológicas, mitigando simultaneamente estoques ociosos e perdas de venda.
+
+\textbf{Palavras-chave}: Previsão de Demanda. Varejo Têxtil. Machine Learning. XGBoost. Fontes Externas. INMET. IBGE PMC. Planejamento e Controle de Produção.
+\end{resumo}
+
+% --- ABSTRACT EM INGLÊS ---
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+The fashion and apparel manufacturing industry in Brazil is characterized by short product lifecycles, high demand uncertainty, and acute sensitivity to weather conditions and macroeconomic fluctuations. This undergraduate monograph develops and evaluates a hierarchical demand forecasting system based on Gradient Boosted Trees (\textit{Extreme Gradient Boosting} -- XGBoost), integrating operational ERP transaction data with open external sources of daily meteorological measurements (INMET) and monthly retail apparel trade indices (IBGE/PMC). The consolidated database comprises over 1.2 million transaction rows between 2024 and October 2026 across five retail branches and a manufacturing plant. Employing strict chronological walk-forward out-of-time splits, models were trained and backtested over forecast horizons of 1 to 4 weeks across Macro Line, Collection, and Model hierarchical levels. Empirical results demonstrate an aggregate accuracy of 99.75\% for beachwear during the launch test window (5,528 units predicted against 5,542 observed) and a weekly Mean Absolute Error (MAE) of 1.30 units per model. In active fitness apparel, a demand of 14,900 pieces was projected for the December 2026 to March 2027 period, uncovering a cutting deficit of 1,603 units in the newly launched summer collection. The study substantiates the practical feasibility of guiding Production Planning and Control (PCP) via machine learning and external environmental signals, mitigating stockouts and inventory obsolescence.
+
+\textbf{Keywords}: Demand Forecasting. Fashion Retail. Machine Learning. XGBoost. External Signals. Meteorological Data. Production Planning and Control.
+\end{otherlanguage*}
+\end{resumo}
+
+% --- LISTAS E SUMÁRIO ---
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+% --- LISTA DE SIGLAS ---
+\begin{siglas}
+  \item[ABNT] Associação Brasileira de Normas Técnicas
+  \item[BI] \textit{Business Intelligence}
+  \item[CFOP] Código Fiscal de Operações e Prestações
+  \item[DTB] Divisão Territorial Brasileira (IBGE)
+  \item[ERP] \textit{Enterprise Resource Planning}
+  \item[ES] Espírito Santo
+  \item[IBGE] Instituto Brasileiro de Geografia e Estatística
+  \item[INMET] Instituto Nacional de Meteorologia
+  \item[MAE] \textit{Mean Absolute Error} (Erro Médio Absoluto)
+  \item[OP] Ordem de Produção
+  \item[PCP] Planejamento e Controle de Produção
+  \item[PMC] Pesquisa Mensal de Comércio (IBGE)
+  \item[RMSE] \textit{Root Mean Squared Error} (Raiz do Erro Quadrático Médio)
+  \item[SIDRA] Sistema IBGE de Recuperação Automática
+  \item[SKU] \textit{Stock Keeping Unit}
+  \item[UFES] Universidade Federal do Espírito Santo
+  \item[WMAPE] \textit{Weighted Mean Absolute Percentage Error}
+  \item[XGBoost] \textit{Extreme Gradient Boosting}
+\end{siglas}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% -------------------------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% -------------------------------------------------------------------------
+\textual
+
+\include{capitulos/01_introducao}
+\include{capitulos/02_referencial_teorico}
+\include{capitulos/03_metodologia_dados}
+\include{capitulos/04_resultados_discussao}
+\include{capitulos/05_conclusao_recomendacoes}
+
+% -------------------------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% -------------------------------------------------------------------------
+\postextual
+
+\bibliography{referencias}
+
+\end{document}

@@ -1,0 +1,53 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+\section{Contextualização e Motivação}
+
+O setor de vestuário e confecção têxtil desempenha um papel de destaque na economia brasileira, caracterizando-se por intensa geração de empregos e expressiva capilaridade comercial. No estado do Espírito Santo, polos de confecção e distribuição destacam-se pelo fornecimento ágil tanto para o comércio varejista local quanto para redes de revenda multimarcas em âmbito nacional. Contudo, a gestão operacional nesse segmento enfrenta um dos desafios mais complexos da engenharia de produção e da ciência de dados: a previsão de demanda em ambientes de ciclo de vida curto, forte influência de sazonalidade e dependência climática \cite{fildes2022retail, christopher2004creating}.
+
+Tradicionalmente, a indústria da moda opera orientada por coleções sazonais estruturadas (como Verão e Inverno, além de linhas contínuas de Fitness e Básicos). O planejamento fabril exige que as decisões de compra de tecidos, enfesto, corte e costura sejam tomadas com semanas ou meses de antecedência em relação ao momento em que as peças chegam às araras das lojas físicas \cite{fisher1996reducing}. Esse descasamento temporal impõe à empresa um dilema clássico:
+\begin{enumerate}
+    \item \textbf{O Custo da Subestimação (Ruptura de Estoque):} Se a quantidade produzida for inferior à procura dos consumidores no ápice da estação, ocorrem rupturas de estoque (\textit{stockouts}), resultando em vendas perdidas irrecuperáveis e frustração do cliente, que frequentemente migra para a concorrência;
+    \item \textbf{O Custo da Superestimação (Obsolescência e Estoque Parado):} Se a produção for excessiva, o capital de giro da empresa fica imobilizado em peças de baixa liquidez após o término da estação, forçando a realização de liquidações promocionais com descontos agressivos que degradam a margem de lucro operacional \cite{caro2010clearance}.
+\end{enumerate}
+
+Essa dificuldade é agravada pela proliferação de unidades de manutenção de estoque (\textit{Stock Keeping Units} -- SKUs), que desdobram cada modelo em múltiplas cores e tamanhos de grade (P, M, G, GG), distribuídos geograficamente por filiais comerciais com perfis de consumo heterogêneos.
+
+\section{O Papel dos Dados Externos na Gestão da Demanda}
+
+Historicamente, os sistemas corporativos de gestão integrada (\textit{Enterprise Resource Planning} -- ERP) das confecções operam como ilhas informacionais, apoiando suas previsões em projeções estáticas baseadas exclusivamente nas vendas passadas ou em médias móveis rudimentares \cite{nenni2013demand}. Essa abordagem ingênua desconsidera que a decisão de compra de vestuário é profundamente influenciada por estímulos do ambiente externo \cite{murray2010weather}:
+\begin{itemize}
+    \item \textbf{Fatores Meteorológicos (INMET):} Ondas de calor repentinas no início da primavera aceleram a busca por trajes de banho (biquínis e maiôs), ao passo que frentes frias e dias de precipitação pluviométrica contínua retraem o fluxo físico de pedestres nas lojas de rua e direcionam o consumo para calças compridas e blusas de meia-estação;
+    \item \textbf{Fatores Macroeconômicos (IBGE):} O volume geral de vendas do comércio varejista de tecidos e calçados, medido pela Pesquisa Mensal de Comércio (PMC), reflete o poder de compra da população, o nível de confiança do consumidor e a injeção sazonal de liquidez no mercado (como o pagamento do décimo terceiro salário no encerramento do ano).
+\end{itemize}
+
+A emergência de algoritmos modernos de aprendizado de máquina supervisionado, notadamente os modelos de árvores de decisão aumentadas por gradiente (\textit{Extreme Gradient Boosting} -- XGBoost), oferece um ferramental robusto para integrar esses múltiplos sinais heterogêneos, capturando interações não lineares complexas sem impor premissas rígidas de distribuição estatística \cite{chen2016xgboost}.
+
+\section{Objetivos}
+
+\subsection{Objetivo Geral}
+
+Desenvolver, validar empiricamente e avaliar um modelo preditivo hierárquico de demanda baseado em machine learning (XGBoost), integrando dados transacionais reais de um sistema ERP têxtil com fontes externas públicas de meteorologia (INMET) e indicadores de comércio varejista (IBGE/PMC), com foco na orientação das decisões de corte e reposição do Planejamento e Controle de Produção (PCP).
+
+\subsection{Objetivos Específicos}
+
+Para atingir o objetivo geral, definem-se os seguintes objetivos específicos:
+\begin{enumerate}
+    \item Construir uma base analítica relacional unificada em SQLite, ingerindo e saneando mais de 1,2 milhão de registros transacionais do ERP de uma confecção de moda praia e fitness, contemplando fábrica matriz e cinco filiais comerciais;
+    \item Executar a auditoria e reconciliação documental de divergências de estoque físico versus contábil entre a matriz e lojas, elucidando o impacto de omissões sistêmicas no treinamento de modelos preditivos;
+    \item Estruturar o pipeline de Extração, Transformação e Carga (ETL) das fontes externas públicas, integrando dados diários de quatro estações meteorológicas automáticas do INMET e séries temporais do IBGE/PMC (Tabela SIDRA 8882) georreferenciadas por filial;
+    \item Treinar e avaliar modelos preditivos XGBoost sob protocolo temporal estrito (\textit{walk-forward out-of-time}), analisando o desempenho preditivo nos níveis hierárquicos de Linha, Coleção e Modelo em múltiplos horizontes semanais ($H_1$ a $H_4$);
+    \item Testar a capacidade de generalização do modelo contra a realidade observada em Moda Praia durante a abertura da temporada recente e projetar cenários de demanda para a categoria Moda Fitness para o quadrimestre Dezembro/2026 a Março/2027;
+    \item Traduzir as predições quantitativas em recomendações práticas de corte, balanceamento de ordens de produção (OPs) e políticas de mitigação de rupturas para o PCP fabril.
+\end{enumerate}
+
+\section{Estrutura do Trabalho}
+
+Esta monografia está estruturada em cinco capítulos:
+\begin{itemize}
+    \item O \textbf{Capítulo \ref{cap:introducao}} apresenta a contextualização do problema, a motivação, o papel das fontes externas e os objetivos do estudo;
+    \item O \textbf{Capítulo \ref{cap:referencial_teorico}} revisa a literatura sobre gestão de demanda no varejo de moda, séries temporais na confecção, a teoria matemática do algoritmo XGBoost, variáveis ambientais e métricas de erro;
+    \item O \textbf{Capítulo \ref{cap:metodologia_dados}} detalha a arquitetura de dados, a modelagem relacional, os procedimentos de auditoria e saneamento de estoque, a integração das bases do INMET e IBGE, e o desenho experimental com divisão temporal;
+    \item O \textbf{Capítulo \ref{cap:resultados_discussao}} expõe os resultados dos experimentos, as métricas de acurácia nos múltiplos horizontes, a prova real em Moda Praia, as projeções sazonais para Moda Fitness, a análise de sensibilidade climática e o diagnóstico do efeito \textit{cold start};
+    \item O \textbf{Capítulo \ref{cap:conclusao_recomendacoes}} sintetiza as principais contribuições acadêmicas e operacionais, formulando recomendações acionáveis para o PCP da fábrica, discutindo as limitações do trabalho e apontando oportunidades para pesquisas futuras.
+\end{itemize}

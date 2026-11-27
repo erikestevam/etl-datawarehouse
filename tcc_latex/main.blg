@@ -1,0 +1,70 @@
+This is BibTeX, Version 0.99d (TeX Live 2025/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+A level-1 auxiliary file: capitulos/01_introducao.aux
+A level-1 auxiliary file: capitulos/02_referencial_teorico.aux
+A level-1 auxiliary file: capitulos/03_metodologia_dados.aux
+A level-1 auxiliary file: capitulos/04_resultados_discussao.aux
+A level-1 auxiliary file: capitulos/05_conclusao_recomendacoes.aux
+The style file: abntex2-alf.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Database file #1: abntex2-options.bib
+Database file #2: referencias.bib
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
++---------------------------------------------------------+
+| Estilo bibliográfico abntex2-alf.bst versão v-1.9.7           |
+| Em caso de dúvidas ou problemas com este estilo procure |
+| http://www.abntex.net.br/                               |
++---------------------------------------------------------+
+You've used 17 entries,
+            6714 wiz_defined-function locations,
+            1300 strings with 12146 characters,
+and the built_in function-call counts, 15015 in all, are:
+= -- 1348
+> -- 513
+< -- 103
++ -- 303
+- -- 153
+* -- 1086
+:= -- 1956
+add.period$ -- 47
+call.type$ -- 17
+change.case$ -- 172
+chr.to.int$ -- 52
+cite$ -- 14
+duplicate$ -- 826
+empty$ -- 967
+format.name$ -- 715
+if$ -- 3468
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 287
+newline$ -- 75
+num.names$ -- 70
+pop$ -- 356
+preamble$ -- 1
+purify$ -- 68
+quote$ -- 0
+skip$ -- 982
+stack$ -- 1
+substring$ -- 655
+swap$ -- 395
+text.length$ -- 26
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 0
+while$ -- 113
+width$ -- 0
+write$ -- 243

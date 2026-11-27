@@ -1,0 +1,103 @@
+\providecommand{\abntreprintinfo}[1]{%
+ \citeonline{#1}}
+\setlength{\labelsep}{0pt}\begin{thebibliography}{}
+\providecommand{\abntrefinfo}[3]{}
+\providecommand{\abntbstabout}[1]{}
+\abntbstabout{v-1.9.7 }
+
+\bibitem[Agnew e Thornes 1995]{agnew1995weather}
+\abntrefinfo{Agnew e Thornes}{AGNEW; THORNES}{1995}
+{AGNEW, C.; THORNES, J. The weather sensitivity of the {UK} food retail and
+  distribution industry.
+\textbf{Meteorological Applications}, Wiley Online Library, v.~2, n.~2, p.
+  137--147, 1995.}
+
+\bibitem[Carbonneau, Laframboise e Vahidov 2008]{carbonneau2008predicting}
+\abntrefinfo{Carbonneau, Laframboise e Vahidov}{CARBONNEAU; LAFRAMBOISE;
+  VAHIDOV}{2008}
+{CARBONNEAU, R.; LAFRAMBOISE, K.; VAHIDOV, R. Predicting supply chain demand
+  using machine learning algorithms.
+\textbf{European Journal of Operational Research}, Elsevier, v.~184, n.~3, p.
+  1140--1154, 2008.}
+
+\bibitem[Caro e Gallien 2012]{caro2010clearance}
+\abntrefinfo{Caro e Gallien}{CARO; GALLIEN}{2012}
+{CARO, F.; GALLIEN, J. Clearance pricing optimization for a fast-fashion
+  retailer.
+\textbf{Operations Research}, INFORMS, v.~60, n.~6, p. 1404--1422, 2012.}
+
+\bibitem[Chen e Guestrin 2016]{chen2016xgboost}
+\abntrefinfo{Chen e Guestrin}{CHEN; GUESTRIN}{2016}
+{CHEN, T.; GUESTRIN, C. {XGBoost}: A scalable tree boosting system.
+\textbf{Proceedings of the 22nd ACM SIGKDD International Conference on
+  Knowledge Discovery and Data Mining}, ACM, New York, NY, USA, p. 785--794,
+  2016.}
+
+\bibitem[Christopher, Lowson e Peck 2004]{christopher2004creating}
+\abntrefinfo{Christopher, Lowson e Peck}{CHRISTOPHER; LOWSON; PECK}{2004}
+{CHRISTOPHER, M.; LOWSON, R.; PECK, H. Creating agile supply chains in the
+  fashion industry.
+\textbf{International Journal of Retail \& Distribution Management}, Emerald
+  Group Publishing Limited, v.~32, n.~8, p. 367--376, 2004.}
+
+\bibitem[Fildes, Ma e Kolassa 2022]{fildes2022retail}
+\abntrefinfo{Fildes, Ma e Kolassa}{FILDES; MA; KOLASSA}{2022}
+{FILDES, R.; MA, S.; KOLASSA, S. Retail forecasting: Research and practice.
+\textbf{International Journal of Forecasting}, Elsevier, v.~38, n.~4, p.
+  1283--1318, 2022.}
+
+\bibitem[Fisher e Raman 1996]{fisher1996reducing}
+\abntrefinfo{Fisher e Raman}{FISHER; RAMAN}{1996}
+{FISHER, M.~L.; RAMAN, A. Reducing the cost of demand uncertainty through
+  accurate response.
+\textbf{Operations Research}, INFORMS, v.~44, n.~1, p. 87--99, 1996.}
+
+\bibitem[Hyndman e Athanasopoulos 2018]{hyndman2018forecasting}
+\abntrefinfo{Hyndman e Athanasopoulos}{HYNDMAN; ATHANASOPOULOS}{2018}
+{HYNDMAN, R.~J.; ATHANASOPOULOS, G. \textbf{Forecasting: Principles and
+  Practice}. 2. ed. Melbourne, Australia: OTexts, 2018.}
+
+\bibitem[{IBGE - Instituto Brasileiro de Geografia e Estat{\'\i}stica}
+  2026]{ibge2026pmc}
+\abntrefinfo{{IBGE - Instituto Brasileiro de Geografia e
+  Estat{\'\i}stica}}{{IBGE - Instituto Brasileiro de Geografia e
+  Estat{\'\i}stica}}{2026}
+{{IBGE - Instituto Brasileiro de Geografia e Estat{\'\i}stica}.
+  \textbf{Pesquisa Mensal de Com{\'e}rcio -- {PMC}: Tabela 8882 -- {\'I}ndice
+  de volume de vendas e receita nominal no com{\'e}rcio varejista}.
+Rio de Janeiro, RJ, 2026. Dispon{\'\i}vel em:
+  \url{https://sidra.ibge.gov.br/tabela/8882}.}
+
+\bibitem[{INMET - Instituto Nacional de Meteorologia} 2026]{inmet2026clima}
+\abntrefinfo{{INMET - Instituto Nacional de Meteorologia}}{{INMET - Instituto
+  Nacional de Meteorologia}}{2026}
+{{INMET - Instituto Nacional de Meteorologia}. \textbf{Banco de Dados
+  Meteorol{\'o}gicos para Ensino e Pesquisa -- {BDMEP}}.
+Bras{\'\i}lia, DF, 2026. Dispon{\'\i}vel em:
+  \url{https://portal.inmet.gov.br/}.}
+
+\bibitem[Murray et al. 2010]{murray2010weather}
+\abntrefinfo{Murray et al.}{MURRAY et al.}{2010}
+{MURRAY, K.~B. et al. The effect of weather on consumer spending.
+\textbf{Journal of Retailing and Consumer Services}, Elsevier, v.~17, n.~6, p.
+  512--520, 2010.}
+
+\bibitem[Nenni, Giustiniano e Pirolo 2013]{nenni2013demand}
+\abntrefinfo{Nenni, Giustiniano e Pirolo}{NENNI; GIUSTINIANO; PIROLO}{2013}
+{NENNI, M.~E.; GIUSTINIANO, L.; PIROLO, L. Demand forecasting in the fashion
+  industry: a review.
+\textbf{International Journal of Engineering Business Management}, SAGE
+  Publications, v.~5, p.~37, 2013.}
+
+\bibitem[Slack, Brandon-Jones e Johnston 2018]{slack2018administracao}
+\abntrefinfo{Slack, Brandon-Jones e Johnston}{SLACK; BRANDON-JONES;
+  JOHNSTON}{2018}
+{SLACK, N.; BRANDON-JONES, A.; JOHNSTON, R. \textbf{Administra{\c{c}}{\~a}o da
+  Produ{\c{c}}{\~a}o}. 8. ed. S{\~a}o Paulo: Atlas, 2018.}
+
+\bibitem[Tubino 2017]{tubino2017planejamento}
+\abntrefinfo{Tubino}{TUBINO}{2017}
+{TUBINO, D.~F. \textbf{Planejamento e Controle da Produ{\c{c}}{\~a}o: Teoria e
+  Pr{\'a}tica}. 3. ed. S{\~a}o Paulo: Atlas, 2017.}
+
+\end{thebibliography}

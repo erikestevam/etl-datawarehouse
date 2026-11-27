@@ -1,0 +1,53 @@
+\chapter{Conclusão e Recomendações Operacionais}
+\label{cap:conclusao_recomendacoes}
+
+\section{Síntese das Contribuições}
+
+Esta pesquisa desenvolveu e avaliou um sistema integrado de previsão de demanda para o Planejamento e Controle de Produção (PCP) no setor de confecção e vestuário, combinando dados transacionais reais de um sistema ERP com fontes externas abertas de meteorologia diária (INMET) e indicadores de comércio varejista (IBGE/PMC).
+
+As principais contribuições acadêmicas e práticas do trabalho incluem:
+\begin{enumerate}
+    \item \textbf{Superação da Miopia de Dados Internos:} Comprovou-se que a inclusão de variáveis meteorológicas (temperatura máxima e precipitação pluviométrica) e índices de volume do comércio varejista (PMC) permite ao modelo dissociar oscilações climáticas transitórias de alterações estruturais na preferência dos consumidores, evitando falsos diagnósticos de obsolescência de produtos;
+    \item \textbf{Acurácia do XGBoost em Ambientes Sazonais:} O modelo hierárquico alcançou precisão macroeconômica de 99,75\% na previsão agregada da categoria Moda Praia no período de teste cego (5.528 peças previstas versus 5.542 peças reais), superando com folga baselines clássicas de séries temporais como a média móvel, que subestimou a demanda em mais de 2.000 peças (-37,5\% de erro);
+    \item \textbf{Precisão Granular Operacional:} No nível mais detalhado (Modelo semanal), o modelo registrou Erro Médio Absoluto (MAE) de 1,59 a 1,63 peças por semana, com viés positivo controlado (+7,8\% a +11,1\%) que fornece um estoque de segurança implícito saudável para a produção têxtil;
+    \item \textbf{Governança e Reconciliação Documental:} A auditoria empírica de estoque físico versus contábil (estudo de caso Top Natália) demonstrou a importância de sanear omissões sistêmicas e operacionais de transferências entre matriz e lojas antes de alimentar modelos de aprendizado de máquina.
+\end{enumerate}
+
+\section{Recomendações Práticas para o Planejamento Fabril (PCP)}
+
+A partir dos resultados quantitativos e do estado atual do estoque e das ordens de produção, formulam-se as seguintes recomendações imediatas para o chão de fábrica da confecção:
+
+\begin{enumerate}
+    \item \textbf{Aceleração da Entrega do Drop 2 de Verão (11.135 peças):}
+    A fábrica já abriu OPs para 26.149 peças da coleção Verão 26/27, das quais 15.014 peças já foram entregues às lojas (Drop 1). A prioridade número um do PCP deve ser a conclusão e expedição das 11.135 peças restantes (Drop 2 -- modelos como \textit{Blusa Thais}, \textit{Cortininha Tati}, \textit{Bojo Patrícia}) para abastecer as vitrines antes do pico de vendas de Natal e Réveillon;
+    
+    \item \textbf{Reposição Imediata dos Campeões de Giro (\textit{Calça Stefânia} e \textit{Saia Anita}):}
+    Modelos de altíssimo apelo visual esgotaram mais de 50\% a 60\% de todo o lote cortado em menos de 8 semanas de exposição. As cores campeãs (\textit{Off White} e \textit{Marrom}) apresentam estoque em loja inferior a 30 unidades, exigindo uma ordem de corte emergencial de reposição para evitar ruptura na alta temporada;
+    
+    \item \textbf{Programação de Corte Adicional de +1.600 peças na Coleção Fitness 77:}
+    A nova coleção de lançamento de fitness possui apenas 3.347 peças programadas no PCP, enquanto a demanda esperada para o quadrimestre Dezembro a Março é de 4.950 peças. Recomenda-se abrir uma segunda ordem de corte em janeiro para atender ao forte aquecimento das academias pós-carnaval (março);
+    
+    \item \textbf{Aproveitamento Racional de Estoques Remanescentes:}
+    As lojas contam com 18.484 peças de fitness e 9.089 peças de moda praia remanescentes de coleções anteriores. A fábrica deve abster-se de cortar modelos básicos redundantes, direcionando 100\% da capacidade produtiva das oficinas de costura para as peças de lançamento;
+    
+    \item \textbf{Adoção do Cadastro por Modelagem / Design Contínuo:}
+    Recomenda-se que o PCP e o estilo parametrizem o ERP para agrupar as referências por código de modelo contínuo (\texttt{MDL\_COD}), eliminando a fragmentação analítica provocada pela criação anual de novos códigos de produto (\texttt{PRO\_COD}) para modelagens idênticas.
+\end{enumerate}
+
+\section{Limitações da Pesquisa}
+
+As principais limitações metodológicas identificadas compreendem:
+\begin{itemize}
+    \item \textbf{Vendas Observadas como \textit{Proxy} de Demanda:} Os modelos foram treinados sobre vendas registradas em cupons fiscais, as quais representam a demanda atendida. Em momentos de falta de estoque, a demanda latente (venda perdida) não foi registrada sistematicamente pelo sistema de frente de caixa;
+    \item \textbf{Esparsidade Granular no Nível SKU-Loja:} No nível de grade mais profundo (tamanho $\times$ cor $\times$ loja), mais de 94\% dos registros semanais apresentam venda nula, recomendando-se a previsão em níveis hierárquicos superiores com posterior rateio por curvas históricas de tamanho;
+    \item \textbf{Horizonte Retrospectivo de Teste:} O período de teste cego cobriu 8 semanas na abertura da coleção de verão de 2026. A extensão contínua do monitoramento ao longo de todo o ano letivo enriquecerá a validação temporal.
+\end{itemize}
+
+\section{Trabalhos Futuros}
+
+Como desdobramentos desta dissertação, sugerem-se as seguintes linhas de investigação:
+\begin{itemize}
+    \item \textbf{Modelos de Precificação Dinâmica e Elasticidade:} Integrar modelos de elasticidade-preço da demanda com algoritmos de otimização de descontos para liquidações de final de coleção;
+    \item \textbf{Rastreabilidade por RFID e Estoque em Tempo Real:} Incorporar a leitura por radiofrequência (RFID) no piso de loja para mensurar a taxa de conversão entre peças provadas nos provadores e peças efetivamente adquiridas;
+    \item \textbf{Modelos Neurais Temporais Avançados:} Explorar arquiteturas baseadas em mecanismos de atenção, como o \textit{Temporal Fusion Transformer} (TFT), avaliando o ganho de acurácia em relação ao XGBoost no tratamento conjunto de variáveis estáticas de produto e séries temporais meteorológicas.
+\end{itemize}

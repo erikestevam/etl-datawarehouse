@@ -1,0 +1,117 @@
+\chapter{Metodologia e Arquitetura de Dados}
+\label{cap:metodologia_dados}
+
+\section{Arquitetura e Engenharia de Dados do ERP}
+
+A pesquisa utilizou uma base de dados real proveniente do sistema ERP fabril de uma indústria de confecção de moda praia e fitness. O processo de ingestão estruturou o banco relacional analítico consolidado em SQLite denominado \texttt{tcc\_demanda\_25\_10.db}, com volume total de 185,6~MB e 1.217.512 registros distribuídos entre 43 tabelas do ERP e 5 tabelas analíticas externas.
+
+\subsection{Definição do Escopo das Unidades de Negócio}
+
+A estrutura física da organização é composta por seis filiais cadastradas, cujo escopo operacional foi estritamente delimitado para evitar distorções de demanda:
+\begin{itemize}
+    \item \textbf{Filial 1 (Matriz / Parque Fabril):} Localizada no município de Jerônimo Monteiro/ES. Atua como centro de compras, almoxarifado de tecidos, corte, costura e distribuição logística. \textbf{Não constitui ponto de venda}. Entradas por produção (\texttt{MOV\_OPC = 24}) e transferências para lojas (\texttt{MOV\_OPC = 10}) foram isoladas dos alvos de demanda;
+    \item \textbf{Filiais 2 a 6 (Pontos de Venda / Lojas Físicas):}
+    \begin{itemize}
+        \item \textit{Filial 2 (02 -- Loja Fábrica):} Jerônimo Monteiro/ES (varejo de fábrica e pronta-entrega regional);
+        \item \textit{Filial 3 (03 -- Muqui):} Muqui/ES (varejo de rua);
+        \item \textit{Filial 4 (04 -- Colatina):} Colatina/ES (polo atacadista têxtil e pronta-entrega para lojistas);
+        \item \textit{Filial 5 (05 -- São José do Rio Preto):} São José do Rio Preto/SP (varejo especializado no interior paulista);
+        \item \textit{Filial 6 (06 -- Sombrio):} Sombrio/SC (varejo e atacado no polo têxtil do sul catarinense).
+    \end{itemize}
+\end{itemize}
+
+O alvo de previsão foi parametrizado como as vendas brutas registradas em balcão e atacado (\texttt{MOV\_OPC = 5}), com devoluções tratadas separadamente e expurgo de cancelamentos fiscais (\texttt{MOV\_SIT = 'C'}).
+
+\section{Auditoria de Estoque e Saneamento: O Caso Top Natália}
+
+A integridade das séries de dados de estoque constitui requisito crítico para algoritmos preditivos, visto que saldos contábeis incorretos mascaram falsas rupturas ou sobre-estoques. Para validar as rotinas de conciliação, executou-se uma auditoria documental aprofundada sobre a referência \textit{Top Natália Preto}.
+
+Durante o fechamento do inventário físico, identificou-se a entrada de 1 peça tamanho G na Filial 5 (documento fiscal 168, identificador \texttt{MOI\_COD 542923}), sem o correspondente registro de baixa contábil no extrato da Matriz. A investigação operacional confirmou que a peça foi fisicamente expedida pela fábrica e recebida na filial em São José do Rio Preto/SP, decorrendo a divergência sistêmica de uma omissão humana no lançamento contábil no ERP da Matriz.
+
+O registro foi saneado no banco analítico sob o status \texttt{CONFIRMADO\_ENVIO\_FISICO\_MATRIZ\_OMISSAO\_SISTEMICA\_HUMANA}. O estoque físico auditado foi confirmado em exatamente 54 peças distribuídas nas filiais (P=11, M=25, G=13, GG=5). Essa reconciliação demonstrou a necessidade de isolar movimentos puramente documentais de saídas físicas reais no treinamento dos modelos.
+
+\section{Integração das Fontes Externas Públicas}
+
+Para superar a miopia dos dados internos do ERP, desenvolveu-se o pipeline de ETL automatizado (\texttt{scripts/etl\_fontes\_externas.py}) integrando duas bases externas abertas georreferenciadas:
+
+\subsection{Meteorologia Diária (INMET)}
+
+A partir do Banco de Dados Meteorológicos do INMET \cite{inmet2026clima}, foram integradas quatro estações meteorológicas automáticas de superfície, selecionadas pela proximidade geográfica em relação às filiais:
+
+\begin{table}[H]
+\centering
+\caption{Mapeamento Geodésico entre Filiais Comerciais e Estações do INMET}
+\label{tab:filial_inmet}
+\small
+\begin{tabularx}{\textwidth}{cllllcc}
+\toprule
+\textbf{Cód.} & \textbf{Filial} & \textbf{Município/UF} & \textbf{Estação INMET} & \textbf{Nome da Estação} & \textbf{Distância (km)} \\
+\midrule
+2 & Loja Fábrica & Jerônimo Monteiro/ES & A617 & Alegre -- ES & 25,4 \\
+3 & Loja Muqui & Muqui/ES & A617 & Alegre -- ES & 29,8 \\
+4 & Loja Colatina & Colatina/ES & A613 & Santa Teresa -- ES & 47,2 \\
+5 & Loja Rio Preto & S. J. do Rio Preto/SP & A736 & Ariranha -- SP & 60,1 \\
+6 & Loja Sombrio & Sombrio/SC & A867 & Araranguá -- SC & 22,3 \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor com dados do INMET e IBGE/DTB.}
+\end{table}
+
+A tabela analítica \texttt{ext\_inmet\_clima\_diario} consolidou 4.016 dias de observações entre 2024 e outubro de 2026, processando 96.384 leituras horárias para calcular:
+\begin{itemize}
+    \item Temperatura máxima diária ($T_{\max}$ em $^{\circ}$C);
+    \item Temperatura mínima diária ($T_{\min}$ em $^{\circ}$C);
+    \item Temperatura média compensada ($T_{\text{méd}}$ em $^{\circ}$C);
+    \item Precipitação pluviométrica total acumulada diária ($P$ em mm);
+    \item Umidade relativa média e velocidade do vento.
+\end{itemize}
+
+\subsection{Pesquisa Mensal de Comércio (IBGE / SIDRA)}
+
+Do Sistema SIDRA do IBGE \cite{ibge2026pmc}, capturou-se a Tabela 8882 da Pesquisa Mensal de Comércio (PMC), gerando a tabela \texttt{ext\_ibge\_pmc} com 15.312 observações mensais cobrindo o período de 2000 a julho de 2026 para a atividade econômica de \textit{"Tecidos, vestuário e calçados"}. Foram incorporados os índices de volume de vendas e receita nominal para os quatro recortes geográficos pertinentes: Brasil (Consolidado), Espírito Santo (UF 32), São Paulo (UF 35) e Santa Catarina (UF 42).
+
+\section{Desenho Experimental e Divisão Temporal Estrita}
+
+Em séries temporais e previsão de demanda, a divisão aleatória de amostras (\textit{random k-fold}) é terminantemente vetada, pois causaria vazamento de dados do futuro (\textit{data leakage}). Para espelhar com exatidão a tomada de decisão gerencial na fábrica, adotou-se o protocolo de validação temporal estrita (\textit{walk-forward out-of-time}):
+
+\begin{figure}[H]
+\centering
+\caption{Protocolo de Divisão Cronológica dos Dados}
+\label{fig:divisao_temporal}
+\vspace{0.2cm}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{TREINAMENTO} & \textbf{VALIDAÇÃO} & \textbf{TESTE CEGO (OUT-OF-TIME)} \\
+Início até 31/05/2026 & 01/06/2026 a 23/08/2026 & 30/08/2026 a 18/10/2026 \\
+(2 anos de histórico) & (12 semanas -- Inverno) & (8 semanas -- Abertura de Verão) \\
+$\approx$ 80.000 séries & $\approx$ 12.300 séries & $\approx$ 8.500 séries \\
+\hline
+\end{tabular}
+\vspace{0.2cm}
+\fonte{Elaborado pelo autor.}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Conjunto de Treinamento (até 31/05/2026):} Utilizado para ajustar os coeficientes das árvores do XGBoost, aprendendo a correlação entre demanda, defasagens históricas, variações de temperatura e índices do comércio;
+    \item \textbf{Conjunto de Validação (01/06 a 23/08/2026 -- 12 semanas):} Utilizado para ajuste de hiperparâmetros, calibração do número ótimo de árvores via parada antecipada (\textit{early stopping} após 30 rodadas sem melhora) e seleção da melhor baseline concorrente;
+    \item \textbf{Conjunto de Teste Retrospectivo Cego (30/08 a 18/10/2026 -- 8 semanas):} Período no qual nenhum dado foi apresentado ao modelo durante o treino. Serviu exclusivamente para aferição da precisão real contra o comportamento das lojas na abertura da coleção de verão.
+\end{enumerate}
+
+\section{Estrutura Hierárquica e Engenharia de Atributos}
+
+A modelagem estruturou-se em três níveis hierárquicos de agregação para horizontes de previsão de 1 a 4 semanas ($H_1, H_2, H_3, H_4$):
+\begin{itemize}
+    \item \textbf{Nível Linha Macro:} Demanda agregada por categoria (Biquínis, Maiôs, Fitness, Lingerie);
+    \item \textbf{Nível Coleção:} Demanda agregada por coleção sazonal (ex: Verão 26/27, Fitness Verão 25/26);
+    \item \textbf{Nível Modelo:} Previsão granular por modelagem e design (ex: \textit{Calça Stefânia}, \textit{Cortininha Básico}, \textit{Top Charlotte}).
+\end{itemize}
+
+O conjunto de variáveis preditoras (\textit{features}) incluiu:
+\begin{itemize}
+    \item \textbf{Defasagens de Venda (\textit{Lags}):} Vendas observadas em $t-1, t-2, t-4, t-8$ semanas;
+    \item \textbf{Médias Móveis e Dispersão:} Média móvel de 4 semanas, média de 8 semanas, média de 13 semanas e desvio padrão móvel de 8 semanas;
+    \item \textbf{Ciclo de Vida do Produto:} Idade da série em semanas desde a primeira venda observada;
+    \item \textbf{Variáveis Temporais e Calendário:} Mês-alvo, semana do ano, ano da coleção e indicador de feriados;
+    \item \textbf{Sinais Climáticos (INMET):} Média móvel semanal de temperatura máxima e ocorrência de precipitação acumulada;
+    \item \textbf{Indicador Econômico (IBGE):} Número-índice do PMC estadual de vestuário defasado.
+\end{itemize}

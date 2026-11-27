@@ -1,0 +1,127 @@
+\chapter{Referencial Teórico}
+\label{cap:referencial_teorico}
+
+\section{Gestão de Demanda e Planejamento da Produção no Setor Têxtil}
+
+O Planejamento e Controle de Produção (PCP) em indústrias de confecção opera sob intensa pressão competitiva, em virtude da alta perecibilidade temporal dos produtos de moda \cite{tubino2017planejamento, slack2018administracao}. Conforme postulado por \citeonline{fisher1996reducing}, produtos caracterizados por forte componente de estilo e sazonalidade apresentam demanda altamente incerta, com ciclos de venda que frequentemente não ultrapassam doze a dezesseis semanas.
+
+No modelo tradicional de produção empurrada (\textit{push system}), a fábrica define o plano mestre de produção com base em estimativas de vendas elaboradas meses antes do início da estação. Quando essas estimativas divergem do comportamento real dos clientes, a empresa incorre em perdas financeiras substanciais \cite{christopher2004creating}:
+\begin{itemize}
+    \item \textbf{Custo de Ruptura ($C_u$):} Representa a margem de contribuição bruta perdida pela indisponibilidade do produto, somada à potencial perda de reputação e fidelidade do consumidor;
+    \item \textbf{Custo de Excesso ($C_o$):} Corresponde aos custos de armazenagem, custo de oportunidade do capital imobilizado e a depreciação do valor de venda decorrente de liquidações forçadas.
+\end{itemize}
+
+O paradigma contemporâneo preconiza a substituição de planos fabris estáticos por sistemas responsivos (\textit{quick response}), nos quais lotes iniciais menores são cortados na abertura da temporada, reservando-se capacidade produtiva para reposições rápidas baseadas no monitoramento da demanda observada nas primeiras semanas \cite{caro2010clearance, fildes2022retail}. Para viabilizar tal agilidade, torna-se indispensável dispor de ferramentas preditivas acuradas e capazes de operar em horizontes curtos de planejamento.
+
+\section{Séries Temporais e Métodos Clássicos de Previsão}
+
+A abordagem tradicional de séries temporais modela a demanda observada $y_t$ como uma combinação de componentes de nível ($\ell_t$), tendência ($b_t$), sazonalidade ($s_t$) e erro aleatório ($\varepsilon_t$) \cite{hyndman2018forecasting}:
+\begin{equation}
+    y_t = f(\ell_t, b_t, s_t) + \varepsilon_t
+\end{equation}
+
+Entre os métodos clássicos comumente adotados como referências (\textit{baselines}) de comparação em ambientes industriais, destacam-se:
+\begin{enumerate}
+    \item \textbf{Previsão Ingênua (\textit{Naive} ou Última Semana):} Assume que a demanda da próxima semana será estritamente igual à observada na semana imediatamente anterior:
+    \begin{equation}
+        \hat{y}_{t+h|t} = y_t
+    \end{equation}
+    \item \textbf{Média Móvel Simples ($k$ períodos):} Estima o valor futuro pela média aritmética das $k$ semanas mais recentes, suavizando variações de curto prazo:
+    \begin{equation}
+        \hat{y}_{t+h|t} = \frac{1}{k} \sum_{i=0}^{k-1} y_{t-i}
+    \end{equation}
+    \item \textbf{Previsão Nula (Constante Zero):} Em dados granulares de varejo marcados por esparsidade e grande quantidade de semanas com venda nula (demanda intermitente), a constante zero $\hat{y} = 0$ costuma constituir uma barreira numérica desafiadora para métricas como o MAE \cite{fildes2022retail}.
+\end{enumerate}
+
+Embora computacionalmente simples, os métodos lineares clássicos possuem severas limitações: são incapazes de incorporar variáveis exógenas contínuas (como variações climáticas locais) e não capturam interações cruzadas entre características de produtos (como atributos de modelagem, cor e coleção) \cite{carbonneau2008predicting}.
+
+\section{O Algoritmo XGBoost (\textit{Extreme Gradient Boosting})}
+
+O XGBoost, introduzido por \citeonline{chen2016xgboost}, consolidou-se como um dos algoritmos de aprendizado supervisionado mais eficientes para dados tabulares estruturados. Trata-se de uma extensão escalável e regularizada do algoritmo de \textit{Gradient Tree Boosting}.
+
+\subsection{Formulação Matemática e Função Objetivo}
+
+Dado um conjunto de dados com $n$ exemplos e $m$ variáveis preditoras $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}$, um modelo de conjunto baseado em árvores utiliza $K$ funções aditivas para prever a saída:
+\begin{equation}
+    \hat{y}_i = \sum_{k=1}^K f_k(\mathbf{x}_i), \quad f_k \in \mathcal{F}
+\end{equation}
+onde $\mathcal{F} = \{f(\mathbf{x}) = w_{q(\mathbf{x})}\} \left(q: \mathbb{R}^m \to T, w \in \mathbb{R}^T\right)$ é o espaço das árvores de regressão (\textit{Classification and Regression Trees} -- CART). Aqui, $q$ representa a estrutura da árvore que mapeia uma amostra para a respectiva folha, $T$ é o número total de folhas da árvore e $w$ é o vetor de pesos associados a cada folha.
+
+Para minimizar o erro de previsão e, simultaneamente, controlar a complexidade das árvores geradas, o XGBoost otimiza a seguinte função objetivo regularizada:
+\begin{equation}
+    \mathcal{L}(\phi) = \sum_{i=1}^n l(\hat{y}_i, y_i) + \sum_{k=1}^K \Omega(f_k)
+\end{equation}
+em que $l$ é uma função de perda diferenciável e convexa que penaliza a discrepância entre a predição $\hat{y}_i$ e o valor real $y_i$. O termo $\Omega(f)$ atua como penalizador de complexidade estrutural, formulado como:
+\begin{equation}
+    \Omega(f) = \gamma T + \frac{1}{2} \lambda \sum_{j=1}^T w_j^2 + \alpha \sum_{j=1}^T |w_j|
+\end{equation}
+sendo $\gamma$ o custo de inclusão de uma folha adicional, $\lambda$ o coeficiente de regularização $L_2$ (Ridge) e $\alpha$ o parâmetro de regularização $L_1$ (Lasso).
+
+\subsection{Treinamento por Aproximação de Taylor de Segunda Ordem}
+
+O modelo é treinado de forma aditiva. Na iteração $t$, a predição $\hat{y}_i^{(t)}$ é dada por $\hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)$. A função objetivo nessa etapa torna-se:
+\begin{equation}
+    \mathcal{L}^{(t)} = \sum_{i=1}^n l\left(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\right) + \Omega(f_t)
+\end{equation}
+
+Aplicando uma expansão de Taylor de segunda ordem na função de perda em torno de $\hat{y}_i^{(t-1)}$, obtém-se a aproximação simplificada:
+\begin{equation}
+    \tilde{\mathcal{L}}^{(t)} \simeq \sum_{i=1}^n \left[ l\left(y_i, \hat{y}_i^{(t-1)}\right) + g_i f_t(\mathbf{x}_i) + \frac{1}{2} h_i f_t^2(\mathbf{x}_i) \right] + \Omega(f_t)
+\end{equation}
+onde $g_i$ e $h_i$ são, respectivamente, os gradientes de primeira e segunda ordem:
+\begin{equation}
+    g_i = \partial_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)}), \quad h_i = \partial^2_{\hat{y}^{(t-1)}} l(y_i, \hat{y}^{(t-1)})
+\end{equation}
+
+Removendo os termos constantes independentes de $f_t$, a função objetivo simplificada no passo $t$ é expressa em função dos índices de amostras atribuídos a cada folha $j$, definidos pelo conjunto $I_j = \{i \mid q(\mathbf{x}_i) = j\}$:
+\begin{equation}
+    \tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^T \left[ \left(\sum_{i \in I_j} g_i\right) w_j + \frac{1}{2}\left(\sum_{i \in I_j} h_i + \lambda\right) w_j^2 \right] + \gamma T
+\end{equation}
+
+Para uma estrutura de árvore $q(\mathbf{x})$ fixa, o peso ótimo $w_j^*$ de cada folha $j$ e o valor mínimo correspondente da função objetivo são obtidos analiticamente:
+\begin{equation}
+    w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda} = -\frac{G_j}{H_j + \lambda}
+\end{equation}
+\begin{equation}
+    \tilde{\mathcal{L}}^{(t)}(q) = -\frac{1}{2} \sum_{j=1}^T \frac{G_j^2}{H_j + \lambda} + \gamma T
+\end{equation}
+onde $G_j = \sum_{i \in I_j} g_i$ e $H_j = \sum_{i \in I_j} h_i$.
+
+\subsection{Ganho de Divisão de Nós (\textit{Split Gain})}
+
+Durante a construção da árvore, o algoritmo avalia a conveniência de dividir um nó folha em subnós esquerdo ($I_L$) e direito ($I_R$). O ganho de redução de perda decorrente da divisão é calculado pela fórmula de ganho (\textit{score}):
+\begin{equation}
+    \mathcal{L}_{\text{split}} = \frac{1}{2} \left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda} \right] - \gamma
+\end{equation}
+Uma divisão só é aceita se o ganho exceder o custo de complexidade $\gamma$, garantindo podas automáticas contra sobreajuste (\textit{overfitting}).
+
+\section{Variáveis Ambientais e Macroeconômicas no Varejo}
+
+Estudos empíricos seminais comprovam que variações de temperatura e índices econômicos afetam de maneira assimétrica diferentes categorias de produtos de vestuário \cite{agnew1995weather, murray2010weather}:
+\begin{itemize}
+    \item \textbf{Sensibilidade Térmica e Pluviométrica:} Dias caracterizados por temperaturas elevadas exercem influência direta na decisão de compra de itens de moda praia, acelerando o consumo de biquínis, maiôs e saídas de banho. Por outro lado, precipitações severas atuam como barreiras físicas ao fluxo de clientes em lojas de rua, postergando a compra;
+    \item \textbf{Indicadores de Volume de Comércio (IBGE/PMC):} Séries econômicas capturam flutuações no poder de compra discricionário da população, viabilizando que o modelo distinga variações decorrentes de conjuntura econômica daquelas provocadas pelo ciclo de vida interno dos produtos.
+\end{itemize}
+
+\section{Métricas de Avaliação de Desempenho Preditivo}
+
+Para mensurar a acurácia das previsões quantitativas frente às vendas reais observadas, empregam-se quatro métricas consolidadas na literatura \cite{hyndman2018forecasting}:
+
+\begin{enumerate}
+    \item \textbf{Erro Médio Absoluto (\textit{Mean Absolute Error} -- MAE):} Mensura a magnitude média dos erros em unidades físicas:
+    \begin{equation}
+        \text{MAE} = \frac{1}{n} \sum_{i=1}^n |y_i - \hat{y}_i|
+    \end{equation}
+    \item \textbf{Raiz do Erro Quadrático Médio (\textit{Root Mean Squared Error} -- RMSE):} Penaliza desvios de grande magnitude com maior intensidade:
+    \begin{equation}
+        \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^n (y_i - \hat{y}_i)^2}
+    \end{equation}
+    \item \textbf{Erro Percentual Médio Ponderado (\textit{Weighted Mean Absolute Percentage Error} -- WMAPE):} Pondera o erro absoluto total pelo volume total real transacionado:
+    \begin{equation}
+        \text{WMAPE} = \frac{\sum_{i=1}^n |y_i - \hat{y}_i|}{\sum_{i=1}^n y_i} \times 100\%
+    \end{equation}
+    \item \textbf{Viés Percentual (\textit{Bias}):} Avalia a tendência sistemática de subestimação (viés negativo) ou superestimação (viés positivo) das previsões do modelo:
+    \begin{equation}
+        \text{Bias} = \frac{\sum_{i=1}^n (\hat{y}_i - y_i)}{\sum_{i=1}^n y_i} \times 100\%
+    \end{equation}
+\end{enumerate}
