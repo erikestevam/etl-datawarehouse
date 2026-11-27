@@ -1,5 +1,7 @@
 # Previsão de Demanda em Varejo de Moda Utilizando XGBoost
 
+> **Entrega 2 - ETL e Data Warehouse:** a implementação reexecutável do DW em modelo estrela está em `scripts/etl_entrega2.py`; o DDL está em `sql/schema_estrela.sql`. A dimensão `dim_produto` reúne produto e variante/SKU. Instruções, evidências de carga e transformações: [docs/ENTREGA_2.md](docs/ENTREGA_2.md).
+
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![XGBoost](https://img.shields.io/badge/model-XGBoost-orange.svg)](https://xgboost.readthedocs.io/)
 [![Scikit-Learn](https://img.shields.io/badge/library-Scikit--Learn-yellow.svg)](https://scikit-learn.org/)
