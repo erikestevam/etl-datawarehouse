@@ -49,3 +49,11 @@ bsc-monografia-tcc-ccomp*/
 .tmp/
 tmp/
 .graphify*
+
+# Next.js dashboard (Etapa 3)
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/.env*.local
+dashboard/.vercel/
+
