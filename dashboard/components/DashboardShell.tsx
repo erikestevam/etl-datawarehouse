@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeftRight,
   CloudSun,
   Database,
   Factory,
   PackageSearch,
   RefreshCw,
   ShieldCheck,
+  ShoppingBag,
   Table2,
 } from "lucide-react";
 import { type BiDashboardData, loadAllBiData } from "@/lib/supabase";
@@ -17,13 +17,13 @@ import { EstoqueClimaPanel } from "./EstoqueClimaPanel";
 import { ProducaoPanel } from "./ProducaoPanel";
 import { QualidadePanel } from "./QualidadePanel";
 import { TabelasPanel } from "./TabelasPanel";
-import { TransferenciasPanel } from "./TransferenciasPanel";
+import { VendasPanel } from "./VendasPanel";
 
 type TabId =
-  | "cadastros"
+  | "vendas"
   | "producao"
-  | "transferencias"
   | "estoque"
+  | "cadastros"
   | "qualidade"
   | "tabelas";
 
@@ -32,15 +32,15 @@ const CHART_TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: "cadastros", label: "Cadastros", icon: PackageSearch },
+  { id: "vendas", label: "Vendas", icon: ShoppingBag },
   { id: "producao", label: "Produção", icon: Factory },
-  { id: "transferencias", label: "Transferências", icon: ArrowLeftRight },
   { id: "estoque", label: "Estoque & Clima", icon: CloudSun },
+  { id: "cadastros", label: "Cadastros", icon: PackageSearch },
   { id: "qualidade", label: "Qualidade ETL", icon: ShieldCheck },
 ];
 
 export function DashboardShell() {
-  const [activeTab, setActiveTab] = useState<TabId>("cadastros");
+  const [activeTab, setActiveTab] = useState<TabId>("vendas");
   const [data, setData] = useState<BiDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -219,14 +219,11 @@ export function DashboardShell() {
             </div>
           ) : data ? (
             <>
-              {activeTab === "cadastros" && (
-                <CadastrosPanel resumo={data.cadastrosResumo} />
+              {activeTab === "vendas" && (
+                <VendasPanel rows={data.movimentosMensal} />
               )}
               {activeTab === "producao" && (
                 <ProducaoPanel rows={data.producaoMensal} />
-              )}
-              {activeTab === "transferencias" && (
-                <TransferenciasPanel rows={data.movimentosMensal} />
               )}
               {activeTab === "estoque" && (
                 <EstoqueClimaPanel
@@ -234,6 +231,9 @@ export function DashboardShell() {
                   estoque={data.estoqueGeografia}
                   clima={data.demandaClima}
                 />
+              )}
+              {activeTab === "cadastros" && (
+                <CadastrosPanel resumo={data.cadastrosResumo} />
               )}
               {activeTab === "qualidade" && (
                 <QualidadePanel rows={data.qualidadeCarga} />

@@ -290,7 +290,7 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
         <KpiCard
           title="Volume Produzido"
           value={`${formatInt(kpis.pecas)} pçs`}
-          subtitle="Ordens de produção na Matriz / Fábrica"
+          subtitle="Entradas de produção acabada na Matriz (PRODUCAO_ENTRADA)"
           accent="blue"
           icon={<Factory className="h-4 w-4" />}
         />
@@ -302,9 +302,9 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
           icon={<CalendarRange className="h-4 w-4" />}
         />
         <KpiCard
-          title="Apontamentos / Ordens"
+          title="Lançamentos de Produção"
           value={formatInt(kpis.ordens)}
-          subtitle="Soma coleção × grupo × mês"
+          subtitle="Entradas de estoque acabadas (PRODUCAO_ENTRADA)"
           accent="navy"
           icon={<ClipboardList className="h-4 w-4" />}
         />
@@ -322,12 +322,12 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
         <ChartCard
           title={
             compareMode === "SERIES"
-              ? "Evolução Mensal da Produção Industrial (Abr/2024 – Set/2026)"
+              ? "Evolução Mensal da Produção Acabada (Abr/2024 – Out/2026)"
               : "Comparação Sazonal Ano contra Ano (Janeiro a Dezembro)"
           }
           subtitle={
             compareMode === "SERIES"
-              ? "Volume total de peças produzidas mês a mês"
+              ? "Peças produzidas acabadas que deram entrada no estoque da Matriz"
               : "Sobreposição mensal para comparar 2024, 2025 e 2026"
           }
           className="h-full"

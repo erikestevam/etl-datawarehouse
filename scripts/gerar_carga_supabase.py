@@ -98,20 +98,22 @@ def extract_batches(dw_path: Path, out_dir: Path) -> None:
         """
     ).fetchall()
 
-    # 5. bi_producao_mensal (606 linhas)
+    # 5. bi_producao_mensal (entradas reais de producao acabada: PRODUCAO_ENTRADA)
     r_prod = cur.execute(
         """
         SELECT t.ano, t.mes, t.ano_mes,
-               COALESCE(f.nome, 'MATRIZ') AS filial_nome,
+               COALESCE(f.nome, 'Matriz / Fábrica') AS filial_nome,
                COALESCE(p.colecao_nome, 'NAO INFORMADO') AS colecao_nome,
                COALESCE(p.grupo_nome, 'NAO INFORMADO') AS grupo_nome,
-               COUNT(DISTINCT fp.ordem_codigo) AS total_ordens,
+               COUNT(*) AS total_ordens,
                COUNT(DISTINCT p.produto_codigo) AS produtos_distintos,
-               SUM(fp.quantidade_produzida) AS quantidade_produzida
-        FROM fato_producao fp
-        JOIN dim_tempo t ON t.tempo_sk = fp.tempo_sk
-        JOIN dim_produto p ON p.produto_sk = fp.produto_sk
-        LEFT JOIN dim_filial f ON f.filial_sk = fp.filial_sk
+               SUM(fm.quantidade_entrada) AS quantidade_produzida
+        FROM fato_movimento_estoque fm
+        JOIN dim_tempo t ON t.tempo_sk = fm.tempo_sk
+        JOIN dim_produto p ON p.produto_sk = fm.produto_sk
+        JOIN dim_operacao o ON o.operacao_sk = fm.operacao_sk
+        LEFT JOIN dim_filial f ON f.filial_sk = fm.filial_sk
+        WHERE o.classificacao = 'PRODUCAO_ENTRADA'
         GROUP BY 1, 2, 3, 4, 5, 6
         ORDER BY t.ano, t.mes
         """
