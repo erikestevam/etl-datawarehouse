@@ -2,9 +2,12 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  BrainCircuit,
+  Clock3,
   CloudSun,
   Database,
   Factory,
+  Layers,
   PackageSearch,
   RefreshCw,
   ShieldCheck,
@@ -13,7 +16,10 @@ import {
 } from "lucide-react";
 import { type BiDashboardData, loadAllBiData } from "@/lib/supabase";
 import { CadastrosPanel } from "./CadastrosPanel";
+import { CoberturaConsignadoPanel } from "./CoberturaConsignadoPanel";
 import { EstoqueClimaPanel } from "./EstoqueClimaPanel";
+import { MixGradePanel } from "./MixGradePanel";
+import { PrevisaoPanel } from "./PrevisaoPanel";
 import { ProducaoPanel } from "./ProducaoPanel";
 import { QualidadePanel } from "./QualidadePanel";
 import { TabelasPanel } from "./TabelasPanel";
@@ -21,6 +27,9 @@ import { VendasPanel } from "./VendasPanel";
 
 type TabId =
   | "vendas"
+  | "mix"
+  | "previsao"
+  | "cobertura"
   | "producao"
   | "estoque"
   | "cadastros"
@@ -33,6 +42,9 @@ const CHART_TABS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "vendas", label: "Vendas", icon: ShoppingBag },
+  { id: "mix", label: "Mix & Grade", icon: Layers },
+  { id: "previsao", label: "Previsão IA", icon: BrainCircuit },
+  { id: "cobertura", label: "Cobertura & Consignado", icon: Clock3 },
   { id: "producao", label: "Produção", icon: Factory },
   { id: "estoque", label: "Estoque & Clima", icon: CloudSun },
   { id: "cadastros", label: "Cadastros", icon: PackageSearch },
@@ -105,9 +117,9 @@ export function DashboardShell() {
   return (
     <div className="h-screen w-screen overflow-hidden flex bg-[#F4F7FB]">
       {/* Barra lateral esquerda fixa estilo Power BI */}
-      <aside className="w-56 shrink-0 bg-[#0A1E46] text-white flex flex-col justify-between border-r border-slate-800">
-        <div>
-          <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/10">
+      <aside className="w-60 shrink-0 bg-[#0A1E46] text-white flex flex-col justify-between border-r border-slate-800">
+        <div className="min-h-0 flex-1 flex flex-col">
+          <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-white/10 shrink-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0066FF] text-white shadow-xs">
               <Database className="h-4 w-4" />
             </div>
@@ -116,12 +128,15 @@ export function DashboardShell() {
                 BI Data Warehouse
               </h1>
               <p className="text-[10px] text-slate-300 truncate">
-                Etapa 3 · Star Schema
+                Etapa 3 · Star Schema & ML
               </p>
             </div>
           </div>
 
-          <nav aria-label="Páginas do painel" className="px-2.5 py-3 space-y-1">
+          <nav
+            aria-label="Páginas do painel"
+            className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-0.5"
+          >
             <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Painéis Visuais
             </p>
@@ -133,7 +148,7 @@ export function DashboardShell() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition text-left ${
+                  className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition text-left ${
                     isActive
                       ? "bg-[#0066FF] text-white shadow-xs"
                       : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -145,7 +160,7 @@ export function DashboardShell() {
               );
             })}
 
-            <div className="my-2.5 border-t border-white/10" />
+            <div className="my-2 border-t border-white/10" />
 
             <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Detalhamento
@@ -153,7 +168,7 @@ export function DashboardShell() {
             <button
               type="button"
               onClick={() => setActiveTab("tabelas")}
-              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition text-left ${
+              className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition text-left ${
                 activeTab === "tabelas"
                   ? "bg-[#0066FF] text-white shadow-xs"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -221,6 +236,29 @@ export function DashboardShell() {
             <>
               {activeTab === "vendas" && (
                 <VendasPanel rows={data.movimentosMensal} />
+              )}
+              {activeTab === "mix" && (
+                <MixGradePanel
+                  vendasMix={data.vendasMix}
+                  vendasGrade={data.vendasGrade}
+                  filiais={data.filiais}
+                />
+              )}
+              {activeTab === "previsao" && (
+                <PrevisaoPanel
+                  previsaoMensal={data.previsaoMensal}
+                  previsaoMetricas={data.previsaoMetricas}
+                  previsaoShap={data.previsaoShap}
+                />
+              )}
+              {activeTab === "cobertura" && (
+                <CoberturaConsignadoPanel
+                  filiais={data.filiais}
+                  estoque={data.estoqueGeografia}
+                  movimentos={data.movimentosMensal}
+                  clima={data.demandaClima}
+                  vendasMix={data.vendasMix}
+                />
               )}
               {activeTab === "producao" && (
                 <ProducaoPanel rows={data.producaoMensal} />

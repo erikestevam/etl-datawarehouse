@@ -124,6 +124,58 @@ export interface BiQualidadeCarga {
   detalhe: string | null;
 }
 
+export interface BiPrevisaoMensal {
+  id: number;
+  ano_mes: string;
+  tipo: string;
+  filial_nome: string;
+  real_vendas: number | null;
+  pred_xgboost: number;
+  pred_random_forest: number;
+  pred_media_movel: number;
+}
+
+export interface BiPrevisaoMetrica {
+  id: number;
+  nivel: string;
+  horizonte: number;
+  wmape_xgb: number;
+  wmape_rf: number;
+  wmape_mm8: number;
+  mae_xgb: number;
+  mae_rf: number;
+  bias_xgb: number;
+  bias_rf: number;
+}
+
+export interface BiPrevisaoShap {
+  id: number;
+  feature: string;
+  mean_abs_shap: number;
+}
+
+export interface BiVendasMix {
+  id: number;
+  ano: number;
+  filial_codigo: number;
+  filial_nome: string;
+  uf: string | null;
+  colecao_nome: string;
+  vendas_brutas: number;
+  devolucoes: number;
+  demanda_liquida: number;
+}
+
+export interface BiVendasGrade {
+  id: number;
+  ano: number;
+  grupo_nome: string;
+  tamanho_nome: string;
+  vendas_brutas: number;
+  devolucoes: number;
+  demanda_liquida: number;
+}
+
 export interface BiDashboardData {
   filiais: BiFilial[];
   cadastrosResumo: BiCadastrosResumo[];
@@ -133,6 +185,11 @@ export interface BiDashboardData {
   estoqueGeografia: BiEstoqueGeografia[];
   demandaClima: BiDemandaClima[];
   qualidadeCarga: BiQualidadeCarga[];
+  previsaoMensal: BiPrevisaoMensal[];
+  previsaoMetricas: BiPrevisaoMetrica[];
+  previsaoShap: BiPrevisaoShap[];
+  vendasMix: BiVendasMix[];
+  vendasGrade: BiVendasGrade[];
 }
 
 let cachedClient: SupabaseClient | null = null;
@@ -201,6 +258,11 @@ export async function loadAllBiData(): Promise<BiDashboardData> {
     estoqueGeografia,
     demandaClima,
     qualidadeCarga,
+    previsaoMensal,
+    previsaoMetricas,
+    previsaoShap,
+    vendasMix,
+    vendasGrade,
   ] = await Promise.all([
     fetchAllRows<BiFilial>("bi_filiais", "filial_codigo", true),
     fetchAllRows<BiCadastrosResumo>("bi_cadastros_resumo", "id", true),
@@ -210,7 +272,7 @@ export async function loadAllBiData(): Promise<BiDashboardData> {
       true
     ),
     fetchAllRows<BiProducaoMensal>("bi_producao_mensal", "ano_mes", true),
-    fetchAllRows<BiMovimentoMensal>("bi_movimentos_mensal", "ano_mes", true),
+    fetchAllRows<BiMovimentoMensal>("bi_movimentos_mensal", "id", true),
     fetchAllRows<BiEstoqueGeografia>("bi_estoque_geografia", "id", true),
     fetchAllRows<BiDemandaClima>("bi_demanda_clima", "ano_mes", true),
     fetchAllRows<BiQualidadeCarga>(
@@ -218,6 +280,11 @@ export async function loadAllBiData(): Promise<BiDashboardData> {
       "qualidade_fato_sk",
       true
     ),
+    fetchAllRows<BiPrevisaoMensal>("bi_previsao_mensal", "id", true),
+    fetchAllRows<BiPrevisaoMetrica>("bi_previsao_metricas", "id", true),
+    fetchAllRows<BiPrevisaoShap>("bi_previsao_shap", "id", true),
+    fetchAllRows<BiVendasMix>("bi_vendas_mix", "id", true),
+    fetchAllRows<BiVendasGrade>("bi_vendas_grade", "id", true),
   ]);
 
   return {
@@ -229,6 +296,11 @@ export async function loadAllBiData(): Promise<BiDashboardData> {
     estoqueGeografia,
     demandaClima,
     qualidadeCarga,
+    previsaoMensal,
+    previsaoMetricas,
+    previsaoShap,
+    vendasMix,
+    vendasGrade,
   };
 }
 
