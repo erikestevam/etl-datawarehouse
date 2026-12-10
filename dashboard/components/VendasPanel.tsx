@@ -45,11 +45,16 @@ const YEAR_COLORS: Record<number, string> = {
 type EscopoComercial = "VENDAS" | "CONSIGNADO" | "TRANSFERENCIAS";
 
 export function VendasPanel({ rows }: VendasPanelProps) {
+  const retailRows = useMemo(
+    () => rows.filter((r) => r.filial_codigo !== 1),
+    [rows]
+  );
+
   const yearsAvailable = useMemo(() => {
     const set = new Set<number>();
-    for (const r of rows) set.add(r.ano);
+    for (const r of retailRows) set.add(r.ano);
     return Array.from(set).sort((a, b) => a - b);
-  }, [rows]);
+  }, [retailRows]);
 
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [uf, setUf] = useState("ALL");
@@ -62,31 +67,31 @@ export function VendasPanel({ rows }: VendasPanelProps) {
 
   const ufOptions = useMemo(() => {
     const set = new Set<string>();
-    for (const r of rows) if (r.uf) set.add(r.uf);
+    for (const r of retailRows) if (r.uf) set.add(r.uf);
     return Array.from(set)
       .sort()
       .map((u) => ({ label: u, value: u }));
-  }, [rows]);
+  }, [retailRows]);
 
   const filialOptions = useMemo(() => {
     const map = new Map<string, number>();
-    for (const r of rows) {
+    for (const r of retailRows) {
       if (uf !== "ALL" && r.uf !== uf) continue;
       map.set(r.filial_nome, r.filial_codigo);
     }
     return Array.from(map.entries())
       .sort((a, b) => a[1] - b[1])
       .map(([nome, cod]) => ({ label: `${cod} · ${nome}`, value: nome }));
-  }, [rows, uf]);
+  }, [retailRows, uf]);
 
   const baseFiltered = useMemo(() => {
-    return rows.filter((r) => {
+    return retailRows.filter((r) => {
       if (!activeYears.includes(r.ano)) return false;
       if (uf !== "ALL" && r.uf !== uf) return false;
       if (filial !== "ALL" && r.filial_nome !== filial) return false;
       return true;
     });
-  }, [rows, activeYears, uf, filial]);
+  }, [retailRows, activeYears, uf, filial]);
 
   const kpis = useMemo(() => {
     let vendasBrutas = 0;
@@ -391,7 +396,7 @@ export function VendasPanel({ rows }: VendasPanelProps) {
         <KpiCard
           title="Vendas Brutas"
           value={`${formatInt(kpis.vendasBrutas)} pçs`}
-          subtitle="Peças faturadas no varejo e atacado"
+          subtitle="Peças vendidas no varejo (5 lojas; exclui Matriz)"
           accent="blue"
           icon={<ShoppingBag className="h-4 w-4" />}
         />
@@ -522,7 +527,7 @@ export function VendasPanel({ rows }: VendasPanelProps) {
 
         <ChartCard
           title={`Ranking por Filial · ${primaryLabel} (Clique para filtrar)`}
-          subtitle="Desempenho comparado entre Matriz e Lojas (ES, SP e SC)"
+          subtitle="Desempenho comparado entre as 5 lojas de varejo (ES, SP e SC)"
           className="lg:col-span-5 h-full"
         >
           <div className="h-full w-full">
