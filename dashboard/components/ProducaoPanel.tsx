@@ -172,13 +172,8 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
 
   const toggleYear = (yr: number) => {
     setSelectedYears((prev) => {
-      if (prev.length === 0) {
-        return [yr];
-      }
-      if (prev.includes(yr)) {
-        const next = prev.filter((x) => x !== yr);
-        return next;
-      }
+      if (prev.length === 0) return [yr];
+      if (prev.includes(yr)) return prev.filter((x) => x !== yr);
       return [...prev, yr].sort((a, b) => a - b);
     });
   };
@@ -191,19 +186,19 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Filtros + Seletor de Comparação Anual */}
-      <div className="rounded-xl bg-white border border-slate-200/80 p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Filtros compactos */}
+      <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 shadow-xs shrink-0">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Anos (Multiseleção)
             </span>
-            <div className="flex items-center gap-1.5 h-9">
+            <div className="flex items-center gap-1 h-8">
               <button
                 type="button"
                 onClick={() => setSelectedYears([])}
-                className={`h-9 rounded-lg px-3 text-xs font-semibold border transition ${
+                className={`h-8 rounded-lg px-2.5 text-xs font-semibold border transition ${
                   selectedYears.length === 0
                     ? "border-[#0066FF] bg-[#EAF3FF] text-[#0066FF]"
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -219,7 +214,7 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
                     key={yr}
                     type="button"
                     onClick={() => toggleYear(yr)}
-                    className={`h-9 rounded-lg px-3 text-xs font-semibold border transition ${
+                    className={`h-8 rounded-lg px-2.5 text-xs font-semibold border transition ${
                       selectedYears.includes(yr)
                         ? "border-[#0066FF] bg-[#0066FF] text-white shadow-xs"
                         : isSelected
@@ -249,15 +244,15 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
             allLabel="Todos os grupos"
           />
 
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Visualização Temporal
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Visualização
             </span>
-            <div className="inline-flex h-9 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div className="inline-flex h-8 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <button
                 type="button"
                 onClick={() => setCompareMode("SERIES")}
-                className={`rounded-md px-3 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 text-xs font-semibold transition ${
                   compareMode === "SERIES"
                     ? "bg-white text-[#0066FF] shadow-xs"
                     : "text-slate-600 hover:text-[#0A1E46]"
@@ -268,13 +263,13 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
               <button
                 type="button"
                 onClick={() => setCompareMode("YOY")}
-                className={`rounded-md px-3 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 text-xs font-semibold transition ${
                   compareMode === "YOY"
                     ? "bg-white text-[#0066FF] shadow-xs"
                     : "text-slate-600 hover:text-[#0A1E46]"
                 }`}
               >
-                Comparar Anos (Jan–Dez)
+                Comparar Anos
               </button>
             </div>
           </div>
@@ -282,7 +277,7 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
+            className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Limpar
@@ -291,242 +286,246 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 shrink-0">
         <KpiCard
           title="Volume Produzido"
           value={`${formatInt(kpis.pecas)} pçs`}
-          subtitle="Itens apontados em ordens de produção (Matriz)"
+          subtitle="Ordens de produção na Matriz / Fábrica"
           accent="blue"
           icon={<Factory className="h-4 w-4" />}
         />
         <KpiCard
-          title="Média Mensal Produzida"
+          title="Média Mensal"
           value={`${formatDecimal(kpis.mediaMensal, 0)} pçs/mês`}
-          subtitle={`Considerando ${kpis.meses} meses com produção`}
+          subtitle={`${kpis.meses} meses com apontamento`}
           accent="emerald"
           icon={<CalendarRange className="h-4 w-4" />}
         />
         <KpiCard
           title="Apontamentos / Ordens"
           value={formatInt(kpis.ordens)}
-          subtitle="Soma agregada por coleção × grupo × mês"
+          subtitle="Soma coleção × grupo × mês"
           accent="navy"
           icon={<ClipboardList className="h-4 w-4" />}
         />
         <KpiCard
           title="Coleções Produzidas"
           value={formatInt(kpis.colecoes)}
-          subtitle="Sazonais, Verão e Fitness no recorte ativo"
+          subtitle="Sazonais, Verão e Fitness"
           accent="amber"
           icon={<Layers className="h-4 w-4" />}
         />
       </div>
 
-      {/* Evolução temporal / Comparação anual */}
-      <ChartCard
-        title={
-          compareMode === "SERIES"
-            ? "Evolução Mensal da Produção Industrial (Abr/2024 – Set/2026)"
-            : "Comparação Sazonal Ano contra Ano (Janeiro a Dezembro)"
-        }
-        subtitle={
-          compareMode === "SERIES"
-            ? "Volume total de peças produzidas mês a mês conforme filtros selecionados"
-            : "Sobreposição mensal para comparar o pico produtivo de 2024, 2025 e 2026"
-        }
-      >
-        <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            {compareMode === "SERIES" ? (
-              <AreaChart
-                data={seriesData}
-                margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
-              >
-                <defs>
-                  <linearGradient id="prodBlueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0066FF" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#0066FF" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                />
-                <YAxis
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                  tickFormatter={(v) => formatInt(Number(v))}
-                />
-                <Tooltip
-                  formatter={(value: unknown, name: unknown) => [
-                    `${formatInt(Number(value ?? 0))} pçs`,
-                    String(name ?? ""),
-                  ]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="pecas"
-                  name="Peças Produzidas"
-                  stroke="#0066FF"
-                  strokeWidth={2.5}
-                  fill="url(#prodBlueGrad)"
-                />
-              </AreaChart>
-            ) : (
-              <LineChart
-                data={yoyData}
-                margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#475569" }} />
-                <YAxis
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                  tickFormatter={(v) => formatInt(Number(v))}
-                />
-                <Tooltip
-                  formatter={(value: unknown, name: unknown) => [
-                    `${formatInt(Number(value ?? 0))} pçs`,
-                    `Ano ${String(name ?? "")}`,
-                  ]}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {activeYears.map((yr) => (
-                  <Line
-                    key={yr}
-                    type="monotone"
-                    dataKey={String(yr)}
-                    name={String(yr)}
-                    stroke={YEAR_COLORS[yr] ?? "#0A1E46"}
-                    strokeWidth={2.5}
-                    dot={{ r: 3.5 }}
-                    connectNulls={false}
+      {/* Gráficos em grid 2 linhas sem rolagem */}
+      <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
+        <ChartCard
+          title={
+            compareMode === "SERIES"
+              ? "Evolução Mensal da Produção Industrial (Abr/2024 – Set/2026)"
+              : "Comparação Sazonal Ano contra Ano (Janeiro a Dezembro)"
+          }
+          subtitle={
+            compareMode === "SERIES"
+              ? "Volume total de peças produzidas mês a mês"
+              : "Sobreposição mensal para comparar 2024, 2025 e 2026"
+          }
+          className="h-full"
+        >
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              {compareMode === "SERIES" ? (
+                <AreaChart
+                  data={seriesData}
+                  margin={{ top: 8, right: 18, left: 0, bottom: 4 }}
+                >
+                  <defs>
+                    <linearGradient id="prodBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0066FF" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#0066FF" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11, fill: "#475569" }}
                   />
-                ))}
-              </LineChart>
-            )}
-          </ResponsiveContainer>
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown, name: unknown) => [
+                      `${formatInt(Number(value ?? 0))} pçs`,
+                      String(name ?? ""),
+                    ]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="pecas"
+                    name="Peças Produzidas"
+                    stroke="#0066FF"
+                    strokeWidth={2.5}
+                    fill="url(#prodBlueGrad)"
+                  />
+                </AreaChart>
+              ) : (
+                <LineChart
+                  data={yoyData}
+                  margin={{ top: 8, right: 18, left: 0, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#475569" }} />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown, name: unknown) => [
+                      `${formatInt(Number(value ?? 0))} pçs`,
+                      `Ano ${String(name ?? "")}`,
+                    ]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  {activeYears.map((yr) => (
+                    <Line
+                      key={yr}
+                      type="monotone"
+                      dataKey={String(yr)}
+                      name={String(yr)}
+                      stroke={YEAR_COLORS[yr] ?? "#0A1E46"}
+                      strokeWidth={2.5}
+                      dot={{ r: 3 }}
+                      connectNulls={false}
+                    />
+                  ))}
+                </LineChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 min-h-0 h-full">
+          <ChartCard
+            title="Top 10 Coleções Produzidas"
+            subtitle="Clique em uma coleção para filtrar"
+            className="h-full"
+          >
+            <div className="h-full w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topColecoes}
+                  layout="vertical"
+                  margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="nome"
+                    width={140}
+                    tick={{ fontSize: 10, fill: "#0A1E46" }}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown) => [
+                      `${formatInt(Number(value ?? 0))} pçs`,
+                      "Produção",
+                    ]}
+                  />
+                  <Bar
+                    dataKey="pecas"
+                    name="Peças Produzidas"
+                    radius={[0, 4, 4, 0]}
+                    cursor="pointer"
+                    onClick={(entry) => {
+                      const payload = entry?.payload as
+                        | { nome?: string }
+                        | undefined;
+                      const clicked = String(payload?.nome ?? "");
+                      if (!clicked) return;
+                      setColecao((prev) => (prev === clicked ? "ALL" : clicked));
+                    }}
+                  >
+                    {topColecoes.map((row) => (
+                      <Cell
+                        key={row.nome}
+                        fill={
+                          colecao === "ALL" || colecao === row.nome
+                            ? "#0066FF"
+                            : "#BFDBFE"
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </ChartCard>
+
+          <ChartCard
+            title="Top 10 Grupos de Produto"
+            subtitle="Clique em um grupo para filtrar"
+            className="h-full"
+          >
+            <div className="h-full w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topGrupos}
+                  layout="vertical"
+                  margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="nome"
+                    width={140}
+                    tick={{ fontSize: 10, fill: "#0A1E46" }}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown) => [
+                      `${formatInt(Number(value ?? 0))} pçs`,
+                      "Produção",
+                    ]}
+                  />
+                  <Bar
+                    dataKey="pecas"
+                    name="Peças Produzidas"
+                    radius={[0, 4, 4, 0]}
+                    cursor="pointer"
+                    onClick={(entry) => {
+                      const payload = entry?.payload as
+                        | { nome?: string }
+                        | undefined;
+                      const clicked = String(payload?.nome ?? "");
+                      if (!clicked) return;
+                      setGrupo((prev) => (prev === clicked ? "ALL" : clicked));
+                    }}
+                  >
+                    {topGrupos.map((row) => (
+                      <Cell
+                        key={row.nome}
+                        fill={
+                          grupo === "ALL" || grupo === row.nome
+                            ? "#0A1E46"
+                            : "#CBD5E1"
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </ChartCard>
         </div>
-      </ChartCard>
-
-      {/* Top Coleções & Top Grupos (com Cross-Filtering ao clicar) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <ChartCard
-          title="Top 10 Coleções Produzidas"
-          subtitle="Clique em uma coleção para filtrar os demais gráficos"
-        >
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topColecoes}
-                layout="vertical"
-                margin={{ top: 4, right: 24, left: 10, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                  tickFormatter={(v) => formatInt(Number(v))}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="nome"
-                  width={150}
-                  tick={{ fontSize: 11, fill: "#0A1E46" }}
-                />
-                <Tooltip
-                  formatter={(value: unknown) => [
-                    `${formatInt(Number(value ?? 0))} pçs`,
-                    "Produção",
-                  ]}
-                />
-                <Bar
-                  dataKey="pecas"
-                  name="Peças Produzidas"
-                  radius={[0, 4, 4, 0]}
-                  cursor="pointer"
-                  onClick={(entry) => {
-                    const payload = entry?.payload as
-                      | { nome?: string }
-                      | undefined;
-                    const clicked = String(payload?.nome ?? "");
-                    if (!clicked) return;
-                    setColecao((prev) => (prev === clicked ? "ALL" : clicked));
-                  }}
-                >
-                  {topColecoes.map((row) => (
-                    <Cell
-                      key={row.nome}
-                      fill={
-                        colecao === "ALL" || colecao === row.nome
-                          ? "#0066FF"
-                          : "#BFDBFE"
-                      }
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Top 10 Grupos de Produto"
-          subtitle="Clique em um grupo para cruzar com a evolução mensal e coleções"
-        >
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topGrupos}
-                layout="vertical"
-                margin={{ top: 4, right: 24, left: 10, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                  tickFormatter={(v) => formatInt(Number(v))}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="nome"
-                  width={150}
-                  tick={{ fontSize: 11, fill: "#0A1E46" }}
-                />
-                <Tooltip
-                  formatter={(value: unknown) => [
-                    `${formatInt(Number(value ?? 0))} pçs`,
-                    "Produção",
-                  ]}
-                />
-                <Bar
-                  dataKey="pecas"
-                  name="Peças Produzidas"
-                  radius={[0, 4, 4, 0]}
-                  cursor="pointer"
-                  onClick={(entry) => {
-                    const payload = entry?.payload as
-                      | { nome?: string }
-                      | undefined;
-                    const clicked = String(payload?.nome ?? "");
-                    if (!clicked) return;
-                    setGrupo((prev) => (prev === clicked ? "ALL" : clicked));
-                  }}
-                >
-                  {topGrupos.map((row) => (
-                    <Cell
-                      key={row.nome}
-                      fill={
-                        grupo === "ALL" || grupo === row.nome
-                          ? "#0A1E46"
-                          : "#CBD5E1"
-                      }
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
       </div>
     </div>
   );

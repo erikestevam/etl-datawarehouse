@@ -85,10 +85,10 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
   }, [filtered]);
 
   return (
-    <div className="space-y-5">
-      {/* Filtro de fonte */}
-      <div className="rounded-xl bg-white border border-slate-200/80 p-4 shadow-sm">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Filtro compacto */}
+      <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 shadow-xs shrink-0">
+        <div className="flex flex-wrap items-end gap-2.5">
           <FilterSelect
             label="Fonte ETL"
             value={fonte}
@@ -99,7 +99,7 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
           <button
             type="button"
             onClick={() => setFonte("ALL")}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
+            className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Limpar
@@ -108,18 +108,18 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 shrink-0">
         <KpiCard
           title="Violações de Chave (FK)"
           value={formatInt(kpis.fkViolations)}
-          subtitle="Integridade referencial garantida na carga"
+          subtitle="Integridade referencial na carga"
           accent="emerald"
           icon={<ShieldCheck className="h-4 w-4" />}
         />
         <KpiCard
           title="Itens Sem SKU Válido"
           value={formatInt(kpis.semSku)}
-          subtitle="Registros órfãos bloqueados pelo pipeline"
+          subtitle="Registros órfãos bloqueados"
           accent="emerald"
           icon={<CheckCircle2 className="h-4 w-4" />}
         />
@@ -131,27 +131,26 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
           icon={<Database className="h-4 w-4" />}
         />
         <KpiCard
-          title="Registros Cancelados / Filtrados"
+          title="Cancelados / Filtrados"
           value={formatInt(kpis.canceladosExcluidos)}
-          subtitle={`${formatInt(
-            kpis.totalRegras
-          )} regras auditadas em fato_qualidade_carga`}
+          subtitle={`${formatInt(kpis.totalRegras)} regras (ver aba Tabelas)`}
           accent="amber"
           icon={<Filter className="h-4 w-4" />}
         />
       </div>
 
-      {/* Gráfico por regra */}
+      {/* Gráfico ocupando toda a área restante */}
       <ChartCard
         title="Ocorrências Registradas por Regra de Saneamento ETL"
-        subtitle="Evidência auditada da camada fato_qualidade_carga (regras de validação e descarte)"
+        subtitle="Evidência auditada da tabela fato_qualidade_carga (consulte o log detalhado na aba Tabelas)"
+        className="flex-1 min-h-0"
       >
-        <div className="h-72 w-full">
+        <div className="h-full w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 4, right: 24, left: 16, bottom: 4 }}
+              margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
               <XAxis
@@ -162,7 +161,7 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
               <YAxis
                 type="category"
                 dataKey="regra"
-                width={210}
+                width={215}
                 tick={{ fontSize: 11, fill: "#0A1E46" }}
               />
               <Tooltip
@@ -179,55 +178,6 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
               />
             </BarChart>
           </ResponsiveContainer>
-        </div>
-      </ChartCard>
-
-      {/* Tabela completa de auditoria */}
-      <ChartCard
-        title="Log Completo de Auditoria de Qualidade"
-        subtitle="Rastreabilidade de carga por arquivo de origem e regra aplicada"
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="px-3 py-2.5">Carga</th>
-                <th className="px-3 py-2.5">Fonte / Origem</th>
-                <th className="px-3 py-2.5">Regra de Qualidade</th>
-                <th className="px-3 py-2.5 text-right">Registros</th>
-                <th className="px-3 py-2.5">Detalhe</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((row) => (
-                <tr
-                  key={row.qualidade_fato_sk}
-                  className="hover:bg-[#EAF3FF]/45 transition-colors"
-                >
-                  <td className="px-3 py-2 font-mono text-slate-600 whitespace-nowrap">
-                    #{row.carga_sk}
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className="font-semibold text-[#0A1E46]">
-                      {row.fonte ?? "ETL"}
-                    </span>
-                    <span className="block text-[11px] text-slate-500">
-                      {row.arquivo_origem ?? "—"}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 font-mono font-semibold text-[#0066FF] whitespace-nowrap">
-                    {row.regra}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono font-bold text-[#0A1E46]">
-                    {formatInt(row.quantidade_registros)}
-                  </td>
-                  <td className="px-3 py-2 text-slate-600">
-                    {row.detalhe ?? "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </ChartCard>
     </div>

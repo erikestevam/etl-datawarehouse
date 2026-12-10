@@ -9,52 +9,34 @@ import {
   PackageSearch,
   RefreshCw,
   ShieldCheck,
+  Table2,
 } from "lucide-react";
 import { type BiDashboardData, loadAllBiData } from "@/lib/supabase";
 import { CadastrosPanel } from "./CadastrosPanel";
 import { EstoqueClimaPanel } from "./EstoqueClimaPanel";
 import { ProducaoPanel } from "./ProducaoPanel";
 import { QualidadePanel } from "./QualidadePanel";
+import { TabelasPanel } from "./TabelasPanel";
 import { TransferenciasPanel } from "./TransferenciasPanel";
 
-type TabId = "cadastros" | "producao" | "transferencias" | "estoque" | "qualidade";
+type TabId =
+  | "cadastros"
+  | "producao"
+  | "transferencias"
+  | "estoque"
+  | "qualidade"
+  | "tabelas";
 
-const TABS: Array<{
+const CHART_TABS: Array<{
   id: TabId;
   label: string;
-  shortLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: "cadastros",
-    label: "1. Cadastros & Saneamento",
-    shortLabel: "Cadastros",
-    icon: PackageSearch,
-  },
-  {
-    id: "producao",
-    label: "2. Produção Industrial",
-    shortLabel: "Produção",
-    icon: Factory,
-  },
-  {
-    id: "transferencias",
-    label: "3. Transferências & Fluxo",
-    shortLabel: "Transferências",
-    icon: ArrowLeftRight,
-  },
-  {
-    id: "estoque",
-    label: "4. Estoque, Geografia & Clima",
-    shortLabel: "Estoque & Clima",
-    icon: CloudSun,
-  },
-  {
-    id: "qualidade",
-    label: "5. Qualidade & Auditoria ETL",
-    shortLabel: "Qualidade ETL",
-    icon: ShieldCheck,
-  },
+  { id: "cadastros", label: "Cadastros", icon: PackageSearch },
+  { id: "producao", label: "Produção", icon: Factory },
+  { id: "transferencias", label: "Transferências", icon: ArrowLeftRight },
+  { id: "estoque", label: "Estoque & Clima", icon: CloudSun },
+  { id: "qualidade", label: "Qualidade ETL", icon: ShieldCheck },
 ];
 
 export function DashboardShell() {
@@ -121,61 +103,29 @@ export function DashboardShell() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7FB]">
-      {/* Cabeçalho corporativo fixo */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-2xs">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0066FF] text-white shadow-sm">
-                <Database className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold tracking-tight text-[#0A1E46] sm:text-lg">
-                    Arquitetura de BI · Painel Analítico Interativo
-                  </h1>
-                  <span className="hidden sm:inline-flex items-center rounded-full bg-[#EAF3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0066FF]">
-                    Etapa 3 · DW Star Schema
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">
-                  ERP Firebird + IBGE (Geografia) + INMET (Clima) · Dados
-                  corporativos consultados ao vivo via Supabase PostgreSQL
-                </p>
-              </div>
+    <div className="h-screen w-screen overflow-hidden flex bg-[#F4F7FB]">
+      {/* Barra lateral esquerda fixa estilo Power BI */}
+      <aside className="w-56 shrink-0 bg-[#0A1E46] text-white flex flex-col justify-between border-r border-slate-800">
+        <div>
+          <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/10">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0066FF] text-white shadow-xs">
+              <Database className="h-4 w-4" />
             </div>
-
-            <div className="flex items-center gap-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Supabase ao Vivo
-                {lastUpdated && (
-                  <span className="text-emerald-600/80 font-mono">
-                    · {lastUpdated}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleRefresh()}
-                disabled={refreshing || loading}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-[#0A1E46] transition hover:border-[#0066FF] hover:text-[#0066FF] disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                />
-                Atualizar
-              </button>
+            <div className="min-w-0">
+              <h1 className="text-xs font-bold tracking-tight text-white truncate">
+                BI Data Warehouse
+              </h1>
+              <p className="text-[10px] text-slate-300 truncate">
+                Etapa 3 · Star Schema
+              </p>
             </div>
           </div>
 
-          {/* Barra de abas dos 5 painéis */}
-          <nav
-            aria-label="Painéis de BI"
-            className="flex gap-1 overflow-x-auto pb-2 pt-0.5"
-          >
-            {TABS.map((tab) => {
+          <nav aria-label="Páginas do painel" className="px-2.5 py-3 space-y-1">
+            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Painéis Visuais
+            </p>
+            {CHART_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -183,89 +133,122 @@ export function DashboardShell() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition text-left ${
                     isActive
-                      ? "bg-[#0066FF] text-white shadow-sm"
-                      : "text-slate-600 hover:bg-[#EAF3FF]/70 hover:text-[#0A1E46]"
+                      ? "bg-[#0066FF] text-white shadow-xs"
+                      : "text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span className="hidden md:inline">{tab.label}</span>
-                  <span className="md:hidden">{tab.shortLabel}</span>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
                 </button>
               );
             })}
-          </nav>
-        </div>
-      </header>
 
-      {/* Conteúdo principal */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {loading && !data ? (
-          <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <RefreshCw className="h-8 w-8 animate-spin text-[#0066FF]" />
-            <p className="text-sm font-semibold text-[#0A1E46]">
-              Consultando tabelas analíticas no Supabase PostgreSQL...
+            <div className="my-2.5 border-t border-white/10" />
+
+            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Detalhamento
             </p>
-            <p className="text-xs text-slate-500">
-              Carregando séries de cadastros, produção, transferências, estoque,
-              geografia IBGE, clima INMET e qualidade ETL.
-            </p>
-          </div>
-        ) : error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
-            <h2 className="text-sm font-bold">
-              Não foi possível conectar ao Supabase
-            </h2>
-            <p className="mt-1 text-xs">{error}</p>
             <button
               type="button"
-              onClick={() => void handleRefresh()}
-              className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+              onClick={() => setActiveTab("tabelas")}
+              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold transition text-left ${
+                activeTab === "tabelas"
+                  ? "bg-[#0066FF] text-white shadow-xs"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
             >
-              Tentar novamente
+              <Table2 className="h-4 w-4 shrink-0" />
+              <span className="truncate">Tabelas</span>
             </button>
-          </div>
-        ) : data ? (
-          <>
-            {activeTab === "cadastros" && (
-              <CadastrosPanel
-                resumo={data.cadastrosResumo}
-                incompletos={data.cadastrosIncompletos}
-              />
-            )}
-            {activeTab === "producao" && (
-              <ProducaoPanel rows={data.producaoMensal} />
-            )}
-            {activeTab === "transferencias" && (
-              <TransferenciasPanel rows={data.movimentosMensal} />
-            )}
-            {activeTab === "estoque" && (
-              <EstoqueClimaPanel
-                filiais={data.filiais}
-                estoque={data.estoqueGeografia}
-                clima={data.demandaClima}
-              />
-            )}
-            {activeTab === "qualidade" && (
-              <QualidadePanel rows={data.qualidadeCarga} />
-            )}
-          </>
-        ) : null}
-      </main>
-
-      {/* Rodapé */}
-      <footer className="border-t border-slate-200/80 bg-white py-3.5 text-xs text-slate-500">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-          <span>
-            UFES · Trabalho 01 — Arquitetura de BI · Dados exclusivamente
-            operacionais (sem valores financeiros ou dados pessoais).
-          </span>
-          <span className="font-mono text-[11px] text-slate-400">
-            Next.js + Recharts + Supabase (RLS ativo, somente leitura pública)
-          </span>
+          </nav>
         </div>
-      </footer>
+
+        <div className="p-3 border-t border-white/10 space-y-2">
+          <div className="flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="truncate">
+              Supabase ao Vivo{lastUpdated ? ` · ${lastUpdated}` : ""}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={refreshing || loading}
+            className="w-full inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+            />
+            Atualizar Dados
+          </button>
+          <p className="text-[10px] text-slate-400 text-center">
+            UFES · Firebird + IBGE + INMET
+          </p>
+        </div>
+      </aside>
+
+      {/* Canvas principal ocupando 100% da tela restante sem rolagem global */}
+      <main className="flex-1 min-w-0 h-screen flex flex-col overflow-hidden p-3 lg:p-4">
+        <div className="flex-1 min-h-0 flex flex-col">
+          {loading && !data ? (
+            <div className="flex-1 flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+              <RefreshCw className="h-8 w-8 animate-spin text-[#0066FF]" />
+              <p className="text-sm font-semibold text-[#0A1E46]">
+                Consultando tabelas analíticas no Supabase PostgreSQL...
+              </p>
+              <p className="text-xs text-slate-500">
+                Carregando cadastros, produção, transferências, estoque/clima e
+                qualidade ETL.
+              </p>
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+              <h2 className="text-sm font-bold">
+                Não foi possível conectar ao Supabase
+              </h2>
+              <p className="mt-1 text-xs">{error}</p>
+              <button
+                type="button"
+                onClick={() => void handleRefresh()}
+                className="mt-3 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          ) : data ? (
+            <>
+              {activeTab === "cadastros" && (
+                <CadastrosPanel resumo={data.cadastrosResumo} />
+              )}
+              {activeTab === "producao" && (
+                <ProducaoPanel rows={data.producaoMensal} />
+              )}
+              {activeTab === "transferencias" && (
+                <TransferenciasPanel rows={data.movimentosMensal} />
+              )}
+              {activeTab === "estoque" && (
+                <EstoqueClimaPanel
+                  filiais={data.filiais}
+                  estoque={data.estoqueGeografia}
+                  clima={data.demandaClima}
+                />
+              )}
+              {activeTab === "qualidade" && (
+                <QualidadePanel rows={data.qualidadeCarga} />
+              )}
+              {activeTab === "tabelas" && (
+                <TabelasPanel
+                  incompletos={data.cadastrosIncompletos}
+                  movimentos={data.movimentosMensal}
+                  qualidade={data.qualidadeCarga}
+                />
+              )}
+            </>
+          ) : null}
+        </div>
+      </main>
     </div>
   );
 }

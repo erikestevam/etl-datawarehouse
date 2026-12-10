@@ -30,23 +30,25 @@ export function KpiCard({
 
   return (
     <div
-      className={`rounded-xl bg-white border border-slate-200/80 border-t-4 ${borderClass} p-4 shadow-sm transition-shadow hover:shadow-md`}
+      className={`rounded-xl bg-white border border-slate-200/80 border-t-4 ${borderClass} p-3 shadow-xs transition-shadow hover:shadow-sm`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
             {title}
           </p>
-          <p className="mt-1.5 text-2xl font-bold tracking-tight text-[#0A1E46] sm:text-[26px]">
+          <p className="mt-1 text-xl font-bold tracking-tight text-[#0A1E46] truncate">
             {value}
           </p>
           {subtitle && (
-            <p className="mt-1 text-xs text-slate-500 leading-snug">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500 leading-tight truncate">
+              {subtitle}
+            </p>
           )}
         </div>
         {icon && (
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${badgeBg} ${textClass}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${badgeBg} ${textClass}`}
           >
             {icon}
           </div>
@@ -73,18 +75,22 @@ export function ChartCard({
 }: ChartCardProps) {
   return (
     <section
-      className={`rounded-xl bg-white border border-slate-200/80 p-5 shadow-sm ${className}`}
+      className={`rounded-xl bg-white border border-slate-200/80 p-3.5 shadow-xs flex flex-col min-h-0 ${className}`}
     >
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-bold text-[#0A1E46]">{title}</h3>
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2 shrink-0">
+        <div className="min-w-0">
+          <h3 className="text-xs font-bold uppercase tracking-wide text-[#0A1E46] truncate">
+            {title}
+          </h3>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500 truncate">
+              {subtitle}
+            </p>
           )}
         </div>
         {rightSlot}
       </div>
-      {children}
+      <div className="flex-1 min-h-0 w-full">{children}</div>
     </section>
   );
 }
@@ -105,14 +111,14 @@ export function FilterSelect({
   allLabel = "Todos",
 }: FilterSelectProps) {
   return (
-    <label className="flex flex-col gap-1 min-w-[140px] flex-1">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+    <label className="flex flex-col gap-0.5 min-w-[125px] flex-1">
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
         {label}
       </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-[#0A1E46] outline-none transition focus:border-[#0066FF] focus:bg-white focus:ring-2 focus:ring-[#0066FF]/15"
+        className="h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-xs font-medium text-[#0A1E46] outline-none transition focus:border-[#0066FF] focus:bg-white focus:ring-2 focus:ring-[#0066FF]/15"
       >
         <option value="ALL">{allLabel}</option>
         {options.map((opt) => (

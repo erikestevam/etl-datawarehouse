@@ -205,37 +205,6 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
     return Array.from(map.values()).sort((a, b) => a.codigo - b.codigo);
   }, [scopedRows]);
 
-  const byClassificacao = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        classificacao: string;
-        linhas: number;
-        documentos: number;
-        entrada: number;
-        saida: number;
-        liquido: number;
-      }
-    >();
-    for (const r of baseGeoFiltered) {
-      const entry = map.get(r.classificacao) ?? {
-        classificacao: r.classificacao,
-        linhas: 0,
-        documentos: 0,
-        entrada: 0,
-        saida: 0,
-        liquido: 0,
-      };
-      entry.linhas += r.total_movimentos;
-      entry.documentos += r.documentos_distintos;
-      entry.entrada += Number(r.quantidade_entrada);
-      entry.saida += Number(r.quantidade_saida);
-      entry.liquido += Number(r.quantidade_assinada);
-      map.set(r.classificacao, entry);
-    }
-    return Array.from(map.values()).sort((a, b) => b.linhas - a.linhas);
-  }, [baseGeoFiltered]);
-
   const resetFilters = () => {
     setAno("ALL");
     setUf("ALL");
@@ -245,10 +214,10 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Filtros */}
-      <div className="rounded-xl bg-white border border-slate-200/80 p-4 shadow-sm">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Filtros compactos */}
+      <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 shadow-xs shrink-0">
+        <div className="flex flex-wrap items-end gap-2.5">
           <FilterSelect
             label="Ano"
             value={ano}
@@ -295,15 +264,15 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
             allLabel="Transferências (Entrada/Saída)"
           />
 
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Modo Temporal
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              Modo
             </span>
-            <div className="inline-flex h-9 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div className="inline-flex h-8 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <button
                 type="button"
                 onClick={() => setCompareMode("SERIES")}
-                className={`rounded-md px-3 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 text-xs font-semibold transition ${
                   compareMode === "SERIES"
                     ? "bg-white text-[#0066FF] shadow-xs"
                     : "text-slate-600 hover:text-[#0A1E46]"
@@ -314,7 +283,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
               <button
                 type="button"
                 onClick={() => setCompareMode("YOY")}
-                className={`rounded-md px-3 text-xs font-semibold transition ${
+                className={`rounded-md px-2.5 text-xs font-semibold transition ${
                   compareMode === "YOY"
                     ? "bg-white text-[#0066FF] shadow-xs"
                     : "text-slate-600 hover:text-[#0A1E46]"
@@ -328,7 +297,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
+            className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Limpar
@@ -337,62 +306,62 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 shrink-0">
         <KpiCard
           title="Transferências · Entrada"
           value={`${formatInt(kpis.transfEntrada)} pçs`}
-          subtitle="Recebimento entre matriz e filiais (ES, SP, SC)"
+          subtitle="Recebimento entre matriz e lojas"
           accent="blue"
           icon={<ArrowLeftRight className="h-4 w-4" />}
         />
         <KpiCard
           title="Transferências · Saída"
           value={`${formatInt(kpis.transfSaida)} pçs`}
-          subtitle={`Saldo líquido transferido: ${
-            kpis.saldoTransf >= 0 ? "+" : ""
-          }${formatInt(kpis.saldoTransf)} pçs`}
+          subtitle={`Saldo: ${kpis.saldoTransf >= 0 ? "+" : ""}${formatInt(
+            kpis.saldoTransf
+          )} pçs`}
           accent="amber"
           icon={<ArrowUpRight className="h-4 w-4" />}
         />
         <KpiCard
-          title="Documentos de Transferência"
+          title="Docs. de Transferência"
           value={formatInt(kpis.docsTransf)}
-          subtitle="Notas/romaneios distintos no período"
+          subtitle="Notas/romaneios distintos"
           accent="navy"
           icon={<FileText className="h-4 w-4" />}
         />
         <KpiCard
-          title="Vendas Brutas (Referência)"
+          title="Vendas Brutas (Ref.)"
           value={`${formatInt(kpis.vendasPecas)} pçs`}
-          subtitle={`${formatInt(kpis.movsTotais)} registros de estoque no recorte`}
+          subtitle={`${formatInt(kpis.movsTotais)} registros (ver aba Tabelas)`}
           accent="emerald"
           icon={<PackageCheck className="h-4 w-4" />}
         />
       </div>
 
-      {/* Gráficos */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Gráficos ocupando toda a área restante */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-12">
         <ChartCard
           title={
             compareMode === "SERIES"
               ? "Fluxo Mensal: Entradas vs. Saídas"
               : "Volume Movimentado: Comparativo Anual (Jan–Dez)"
           }
-          subtitle={`Escopo selecionado: ${
+          subtitle={`Escopo: ${
             escopo === "TRANSFERENCIAS"
               ? "Transferências entre filiais"
               : escopo === "VENDAS_CONSIGNADO"
-                ? "Operações comerciais (vendas e consignado)"
+                ? "Operações comerciais e consignado"
                 : "Movimentação total de estoque"
           }`}
-          className="lg:col-span-7"
+          className="lg:col-span-7 h-full"
         >
-          <div className="h-80 w-full">
+          <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               {compareMode === "SERIES" ? (
                 <BarChart
                   data={monthlySeries}
-                  margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
+                  margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis
@@ -409,7 +378,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
                       String(name ?? ""),
                     ]}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar
                     dataKey="entradas"
                     name="Entradas (+)"
@@ -426,7 +395,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
               ) : (
                 <LineChart
                   data={yoySeries.data}
-                  margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
+                  margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                   <XAxis
@@ -443,7 +412,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
                       `Ano ${String(name ?? "")}`,
                     ]}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                   {yoySeries.years.map((yr) => (
                     <Line
                       key={yr}
@@ -464,15 +433,15 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
 
         <ChartCard
           title="Volume por Filial (Clique para filtrar)"
-          subtitle="Comparativo entre as 6 unidades operacionais (ES, SP e SC)"
-          className="lg:col-span-5"
+          subtitle="Comparativo entre as 6 unidades (ES, SP e SC)"
+          className="lg:col-span-5 h-full"
         >
-          <div className="h-80 w-full">
+          <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={byFilial}
                 layout="vertical"
-                margin={{ top: 4, right: 18, left: 10, bottom: 4 }}
+                margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
@@ -483,7 +452,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
                 <YAxis
                   type="category"
                   dataKey="filial"
-                  width={155}
+                  width={150}
                   tick={{ fontSize: 11, fill: "#0A1E46" }}
                 />
                 <Tooltip
@@ -492,7 +461,7 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
                     String(name ?? ""),
                   ]}
                 />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Bar
                   dataKey="entradas"
                   name="Entradas"
@@ -528,59 +497,6 @@ export function TransferenciasPanel({ rows }: TransferenciasPanelProps) {
           </div>
         </ChartCard>
       </div>
-
-      {/* Tabela resumo por classificação */}
-      <ChartCard
-        title="Matriz de Movimentações por Classificação Semântica"
-        subtitle="Consolidação de todas as operações do ERP normalizadas no ETL"
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th className="px-3 py-2.5">Classificação</th>
-                <th className="px-3 py-2.5 text-right">Itens Movimentados</th>
-                <th className="px-3 py-2.5 text-right">Docs Distintos</th>
-                <th className="px-3 py-2.5 text-right">Qtd. Entrada (+)</th>
-                <th className="px-3 py-2.5 text-right">Qtd. Saída (-)</th>
-                <th className="px-3 py-2.5 text-right">Saldo Assinado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {byClassificacao.map((row) => (
-                <tr
-                  key={row.classificacao}
-                  className="hover:bg-[#EAF3FF]/45 transition-colors"
-                >
-                  <td className="px-3 py-2 font-semibold text-[#0A1E46]">
-                    {row.classificacao}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-slate-600">
-                    {formatInt(row.linhas)}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-slate-600">
-                    {formatInt(row.documentos)}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-emerald-700">
-                    {formatInt(row.entrada)}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono text-amber-700">
-                    {formatInt(row.saida)}
-                  </td>
-                  <td
-                    className={`px-3 py-2 text-right font-mono font-semibold ${
-                      row.liquido >= 0 ? "text-[#0066FF]" : "text-rose-600"
-                    }`}
-                  >
-                    {row.liquido >= 0 ? "+" : ""}
-                    {formatInt(row.liquido)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </ChartCard>
     </div>
   );
 }

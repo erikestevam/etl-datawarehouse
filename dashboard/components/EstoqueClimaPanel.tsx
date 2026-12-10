@@ -182,7 +182,6 @@ export function EstoqueClimaPanel({
     }));
 
     const maxSaldo = Math.max(1, ...items.map((x) => x.saldoDisponivel));
-    // Limites geográficos abrangendo ES, SP e SC (-51 a -39 lon, -30 a -19 lat)
     const minLon = -51.5;
     const maxLon = -39.5;
     const minLat = -30.5;
@@ -194,7 +193,7 @@ export function EstoqueClimaPanel({
       const xPct = ((lon - minLon) / (maxLon - minLon)) * 84 + 8;
       const yPct = ((maxLat - lat) / (maxLat - minLat)) * 80 + 10;
       const radius =
-        8 + Math.sqrt(Math.max(0, item.saldoDisponivel) / maxSaldo) * 18;
+        8 + Math.sqrt(Math.max(0, item.saldoDisponivel) / maxSaldo) * 16;
       return { ...item, xPct, yPct, radius };
     });
   }, [filiais, filteredEstoque, filteredClima]);
@@ -217,7 +216,7 @@ export function EstoqueClimaPanel({
     }
     return Array.from(map.values())
       .sort((a, b) => b.disponivel - a.disponivel)
-      .slice(0, 10);
+      .slice(0, 8);
   }, [filteredEstoque]);
 
   const climateSeries = useMemo(() => {
@@ -285,10 +284,10 @@ export function EstoqueClimaPanel({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Filtros */}
-      <div className="rounded-xl bg-white border border-slate-200/80 p-4 shadow-sm">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="h-full flex flex-col gap-3 min-h-0">
+      {/* Filtros compactos */}
+      <div className="rounded-xl bg-white border border-slate-200/80 p-2.5 shadow-xs shrink-0">
+        <div className="flex flex-wrap items-end gap-2.5">
           <FilterSelect
             label="UF (IBGE)"
             value={uf}
@@ -325,7 +324,7 @@ export function EstoqueClimaPanel({
             allLabel="Todas as coleções"
           />
           <FilterSelect
-            label="Ano (Série Clima)"
+            label="Ano (Clima)"
             value={ano}
             onChange={setAno}
             options={anoOptions}
@@ -334,7 +333,7 @@ export function EstoqueClimaPanel({
           <button
             type="button"
             onClick={resetFilters}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
+            className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0066FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Limpar
@@ -343,344 +342,339 @@ export function EstoqueClimaPanel({
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 shrink-0">
         <KpiCard
-          title="Saldo Disponível (Snapshot)"
+          title="Saldo Disponível"
           value={`${formatInt(stockKpis.disponivel)} pçs`}
-          subtitle={`Posição de estoque em ${stockKpis.dataRef}`}
+          subtitle={`Snapshot em ${stockKpis.dataRef}`}
           accent="blue"
           icon={<Warehouse className="h-4 w-4" />}
         />
         <KpiCard
-          title="Saldo Reservado & SKUs"
+          title="Reservado & SKUs"
           value={`${formatInt(stockKpis.reservado)} pçs`}
-          subtitle={`${formatInt(stockKpis.skusSaldo)} SKUs com saldo positivo`}
+          subtitle={`${formatInt(stockKpis.skusSaldo)} SKUs c/ saldo`}
           accent="navy"
           icon={<Boxes className="h-4 w-4" />}
         />
         <KpiCard
-          title="Demanda Líquida (Série Clima)"
+          title="Demanda Líquida"
           value={`${formatInt(climaKpis.demandaTotal)} pçs`}
-          subtitle="Vendas brutas menos devoluções no recorte"
+          subtitle="Vendas brutas menos devoluções"
           accent="emerald"
           icon={<Compass className="h-4 w-4" />}
         />
         <KpiCard
           title="Clima Médio INMET"
           value={`${formatDecimal(climaKpis.tempMedia, 1)} °C`}
-          subtitle={`Precipitação média: ${formatDecimal(
-            climaKpis.chuvaMedia,
-            1
-          )} mm/mês`}
+          subtitle={`Chuva: ${formatDecimal(climaKpis.chuvaMedia, 1)} mm/mês`}
           accent="amber"
           icon={<Thermometer className="h-4 w-4" />}
         />
       </div>
 
-      {/* Geografia IBGE + Estoque por Coleção */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <ChartCard
-          title="Mapa Geográfico das Filiais (IBGE + Estação INMET)"
-          subtitle="Clique em uma unidade para cruzar Estoque e Demanda × Clima"
-          className="lg:col-span-6"
-        >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-            {/* Mapa SVG com coordenadas reais */}
-            <div className="md:col-span-6 rounded-xl border border-slate-200 bg-gradient-to-br from-[#EAF3FF] to-[#F8FAFC] p-3">
-              <svg
-                viewBox="0 0 320 260"
-                className="h-60 w-full select-none"
-                role="img"
-                aria-label="Mapa de coordenadas IBGE das filiais"
-              >
-                {/* Grade geográfica */}
-                {[50, 100, 150, 200].map((y) => (
-                  <line
-                    key={`h-${y}`}
-                    x1={16}
-                    y1={y}
-                    x2={304}
-                    y2={y}
-                    stroke="#CBD5E1"
-                    strokeDasharray="3 3"
-                    strokeWidth={0.8}
-                  />
-                ))}
-                {[60, 130, 200, 270].map((x) => (
-                  <line
-                    key={`v-${x}`}
-                    x1={x}
-                    y1={14}
-                    x2={x}
-                    y2={244}
-                    stroke="#CBD5E1"
-                    strokeDasharray="3 3"
-                    strokeWidth={0.8}
-                  />
-                ))}
-                <text x={20} y={24} fontSize={9} fill="#64748B">
-                  Coordenadas IBGE (Lat/Lon)
-                </text>
+      {/* Grid 2 linhas ocupando 100% da altura restante */}
+      <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
+        {/* Linha 1: Mapa IBGE + Estoque por Coleção */}
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 min-h-0 h-full">
+          <ChartCard
+            title="Mapa Geográfico (IBGE + Estação INMET)"
+            subtitle="Clique em uma unidade para filtrar Estoque & Clima"
+            className="lg:col-span-6 h-full"
+          >
+            <div className="h-full grid grid-cols-1 gap-3 md:grid-cols-12 min-h-0">
+              <div className="md:col-span-6 h-full rounded-xl border border-slate-200 bg-gradient-to-br from-[#EAF3FF] to-[#F8FAFC] p-2 flex items-center justify-center min-h-0">
+                <svg
+                  viewBox="0 0 320 230"
+                  className="h-full w-full select-none"
+                  role="img"
+                  aria-label="Mapa de coordenadas IBGE das filiais"
+                >
+                  {[45, 95, 145, 195].map((y) => (
+                    <line
+                      key={`h-${y}`}
+                      x1={16}
+                      y1={y}
+                      x2={304}
+                      y2={y}
+                      stroke="#CBD5E1"
+                      strokeDasharray="3 3"
+                      strokeWidth={0.8}
+                    />
+                  ))}
+                  {[60, 130, 200, 270].map((x) => (
+                    <line
+                      key={`v-${x}`}
+                      x1={x}
+                      y1={12}
+                      x2={x}
+                      y2={216}
+                      stroke="#CBD5E1"
+                      strokeDasharray="3 3"
+                      strokeWidth={0.8}
+                    />
+                  ))}
+                  {geoBranches.map((b) => {
+                    const cx = (b.xPct / 100) * 320;
+                    const cy = (b.yPct / 100) * 230;
+                    const active = filial === "ALL" || filial === b.nome;
+                    const isExact = filial === b.nome;
+                    return (
+                      <g
+                        key={b.filial_codigo}
+                        className="cursor-pointer"
+                        onClick={() =>
+                          setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
+                        }
+                      >
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={b.radius}
+                          fill={isExact ? "#0A1E46" : "#0066FF"}
+                          fillOpacity={active ? 0.28 : 0.08}
+                          stroke={isExact ? "#0A1E46" : "#0066FF"}
+                          strokeWidth={isExact ? 2.5 : 1.5}
+                        />
+                        <circle
+                          cx={cx}
+                          cy={cy}
+                          r={4}
+                          fill={isExact ? "#F59E0B" : "#0066FF"}
+                        />
+                        <text
+                          x={cx + 8}
+                          y={cy + 3}
+                          fontSize={9}
+                          fontWeight={600}
+                          fill={active ? "#0A1E46" : "#94A3B8"}
+                        >
+                          {b.municipio ?? b.nome} ({b.uf})
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              <div className="md:col-span-6 h-full overflow-y-auto pr-1 space-y-1.5 min-h-0">
                 {geoBranches.map((b) => {
-                  const cx = (b.xPct / 100) * 320;
-                  const cy = (b.yPct / 100) * 260;
-                  const active = filial === "ALL" || filial === b.nome;
-                  const isExact = filial === b.nome;
+                  const isSelected = filial === b.nome;
                   return (
-                    <g
+                    <button
                       key={b.filial_codigo}
-                      className="cursor-pointer"
+                      type="button"
                       onClick={() =>
                         setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
                       }
+                      className={`w-full rounded-lg border px-2.5 py-1.5 text-left transition ${
+                        isSelected
+                          ? "border-[#0066FF] bg-[#EAF3FF]/80 ring-1 ring-[#0066FF]"
+                          : "border-slate-200 bg-white hover:border-[#0066FF]/50 hover:bg-slate-50"
+                      }`}
                     >
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={b.radius}
-                        fill={isExact ? "#0A1E46" : "#0066FF"}
-                        fillOpacity={active ? 0.28 : 0.08}
-                        stroke={isExact ? "#0A1E46" : "#0066FF"}
-                        strokeWidth={isExact ? 2.5 : 1.5}
-                      />
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={4}
-                        fill={isExact ? "#F59E0B" : "#0066FF"}
-                      />
-                      <text
-                        x={cx + 8}
-                        y={cy + 3}
-                        fontSize={9.5}
-                        fontWeight={600}
-                        fill={active ? "#0A1E46" : "#94A3B8"}
-                      >
-                        {b.municipio ?? b.nome} ({b.uf})
-                      </text>
-                    </g>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0A1E46] truncate">
+                          <MapPin className="h-3 w-3 text-[#0066FF] shrink-0" />
+                          {b.filial_codigo} · {b.municipio}/{b.uf}
+                        </span>
+                        <span className="text-[11px] font-mono font-semibold text-[#0066FF] shrink-0">
+                          {formatInt(b.saldoDisponivel)} pçs
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex items-center justify-between text-[10px] text-slate-500">
+                        <span className="truncate">
+                          INMET: {b.estacao_inmet ?? "—"} (
+                          {formatDecimal(Number(b.distancia_estacao_km ?? 0), 1)}{" "}
+                          km)
+                        </span>
+                        <span className="shrink-0">
+                          Dem: {formatInt(b.demandaLiquida)}
+                        </span>
+                      </div>
+                    </button>
                   );
                 })}
-              </svg>
+              </div>
             </div>
+          </ChartCard>
 
-            {/* Cards clicáveis das 6 filiais */}
-            <div className="md:col-span-6 space-y-2 max-h-64 overflow-y-auto pr-1">
-              {geoBranches.map((b) => {
-                const isSelected = filial === b.nome;
-                return (
-                  <button
-                    key={b.filial_codigo}
-                    type="button"
-                    onClick={() =>
-                      setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
-                    }
-                    className={`w-full rounded-lg border p-2.5 text-left transition ${
-                      isSelected
-                        ? "border-[#0066FF] bg-[#EAF3FF]/80 ring-1 ring-[#0066FF]"
-                        : "border-slate-200 bg-white hover:border-[#0066FF]/50 hover:bg-slate-50"
-                    }`}
+          <ChartCard
+            title="Top Coleções em Estoque (Disponível vs. Reservado)"
+            subtitle="Clique em uma coleção para filtrar"
+            className="lg:col-span-6 h-full"
+          >
+            <div className="h-full w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={stockByCollection}
+                  layout="vertical"
+                  margin={{ top: 2, right: 18, left: 6, bottom: 2 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="colecao"
+                    width={145}
+                    tick={{ fontSize: 10, fill: "#0A1E46" }}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown, name: unknown) => [
+                      `${formatInt(Number(value ?? 0))} pçs`,
+                      String(name ?? ""),
+                    ]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Bar
+                    dataKey="disponivel"
+                    name="Disponível"
+                    stackId="st"
+                    cursor="pointer"
+                    onClick={(entry) => {
+                      const payload = entry?.payload as
+                        | { colecao?: string }
+                        | undefined;
+                      const clicked = String(payload?.colecao ?? "");
+                      if (!clicked) return;
+                      setColecao((prev) => (prev === clicked ? "ALL" : clicked));
+                    }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A1E46] truncate">
-                        <MapPin className="h-3.5 w-3.5 text-[#0066FF] shrink-0" />
-                        {b.filial_codigo} · {b.municipio}/{b.uf}
-                      </span>
-                      <span className="text-[11px] font-mono font-semibold text-[#0066FF] shrink-0">
-                        {formatInt(b.saldoDisponivel)} pçs
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-                      <span className="truncate">
-                        INMET: {b.estacao_inmet ?? "—"} (
-                        {formatDecimal(Number(b.distancia_estacao_km ?? 0), 1)}{" "}
-                        km)
-                      </span>
-                      <span className="shrink-0">
-                        Demanda: {formatInt(b.demandaLiquida)}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                    {stockByCollection.map((row) => (
+                      <Cell
+                        key={row.colecao}
+                        fill={
+                          colecao === "ALL" || colecao === row.colecao
+                            ? "#0066FF"
+                            : "#BFDBFE"
+                        }
+                      />
+                    ))}
+                  </Bar>
+                  <Bar
+                    dataKey="reservado"
+                    name="Reservado"
+                    stackId="st"
+                    fill="#0A1E46"
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
-          </div>
-        </ChartCard>
+          </ChartCard>
+        </div>
 
+        {/* Linha 2: Correlação Sazonal Demanda x Clima */}
         <ChartCard
-          title="Top 10 Coleções em Estoque (Disponível vs. Reservado)"
-          subtitle="Clique em uma coleção para filtrar os KPIs de estoque"
-          className="lg:col-span-6"
+          title="Correlação Sazonal: Demanda Líquida × Variáveis Climáticas (INMET)"
+          subtitle="Vendas líquidas mensais comparadas com temperatura média ou chuva da estação INMET"
+          rightSlot={
+            <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <button
+                type="button"
+                onClick={() => setClimaMetric("TEMP")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaMetric === "TEMP"
+                    ? "bg-white text-[#0066FF] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                <Thermometer className="h-3 w-3" />
+                Temperatura (°C)
+              </button>
+              <button
+                type="button"
+                onClick={() => setClimaMetric("CHUVA")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaMetric === "CHUVA"
+                    ? "bg-white text-[#0066FF] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                <CloudRain className="h-3 w-3" />
+                Chuva (mm)
+              </button>
+            </div>
+          }
+          className="h-full"
         >
-          <div className="h-64 w-full">
+          <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={stockByCollection}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+              <ComposedChart
+                data={climateSeries}
+                margin={{ top: 6, right: 18, left: 0, bottom: 2 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: "#475569" }}
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: "#475569" }}
+                />
+                <YAxis
+                  yAxisId="left"
+                  tick={{ fontSize: 10, fill: "#475569" }}
                   tickFormatter={(v) => formatInt(Number(v))}
                 />
                 <YAxis
-                  type="category"
-                  dataKey="colecao"
-                  width={150}
-                  tick={{ fontSize: 11, fill: "#0A1E46" }}
+                  yAxisId="right"
+                  orientation="right"
+                  tick={{ fontSize: 10, fill: "#D97706" }}
+                  tickFormatter={(v) =>
+                    `${formatDecimal(Number(v), 0)}${
+                      climaMetric === "TEMP" ? "°C" : "mm"
+                    }`
+                  }
                 />
                 <Tooltip
-                  formatter={(value: unknown, name: unknown) => [
-                    `${formatInt(Number(value ?? 0))} pçs`,
-                    String(name ?? ""),
-                  ]}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar
-                  dataKey="disponivel"
-                  name="Disponível"
-                  stackId="st"
-                  cursor="pointer"
-                  onClick={(entry) => {
-                    const payload = entry?.payload as
-                      | { colecao?: string }
-                      | undefined;
-                    const clicked = String(payload?.colecao ?? "");
-                    if (!clicked) return;
-                    setColecao((prev) => (prev === clicked ? "ALL" : clicked));
+                  formatter={(value: unknown, name: unknown) => {
+                    const label = String(name ?? "");
+                    const num = Number(value ?? 0);
+                    if (label.includes("Temperatura")) {
+                      return [`${formatDecimal(num, 1)} °C`, label];
+                    }
+                    if (label.includes("Chuva")) {
+                      return [`${formatDecimal(num, 1)} mm`, label];
+                    }
+                    return [`${formatInt(num)} pçs`, label];
                   }}
-                >
-                  {stockByCollection.map((row) => (
-                    <Cell
-                      key={row.colecao}
-                      fill={
-                        colecao === "ALL" || colecao === row.colecao
-                          ? "#0066FF"
-                          : "#BFDBFE"
-                      }
-                    />
-                  ))}
-                </Bar>
-                <Bar
-                  dataKey="reservado"
-                  name="Reservado"
-                  stackId="st"
-                  fill="#0A1E46"
-                  radius={[0, 4, 4, 0]}
                 />
-              </BarChart>
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar
+                  yAxisId="left"
+                  dataKey="demanda"
+                  name="Demanda Líquida (pçs)"
+                  fill="#0066FF"
+                  radius={[3, 3, 0, 0]}
+                />
+                {climaMetric === "TEMP" ? (
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="tempMedia"
+                    name="Temperatura Média (°C)"
+                    stroke="#F59E0B"
+                    strokeWidth={2.5}
+                    dot={{ r: 2.5 }}
+                  />
+                ) : (
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="chuvaMm"
+                    name="Chuva Total Média (mm)"
+                    stroke="#0EA5E9"
+                    strokeWidth={2.5}
+                    dot={{ r: 2.5 }}
+                  />
+                )}
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
       </div>
-
-      {/* Correlação Demanda Líquida x Clima INMET */}
-      <ChartCard
-        title="Correlação Sazonal: Demanda Líquida × Variáveis Climáticas (INMET)"
-        subtitle="Cruza vendas líquidas das lojas (ES, SP, SC) com temperatura média ou precipitação da estação INMET mais próxima"
-        rightSlot={
-          <div className="inline-flex h-8 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <button
-              type="button"
-              onClick={() => setClimaMetric("TEMP")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition ${
-                climaMetric === "TEMP"
-                  ? "bg-white text-[#0066FF] shadow-xs"
-                  : "text-slate-600 hover:text-[#0A1E46]"
-              }`}
-            >
-              <Thermometer className="h-3.5 w-3.5" />
-              Temperatura (°C)
-            </button>
-            <button
-              type="button"
-              onClick={() => setClimaMetric("CHUVA")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition ${
-                climaMetric === "CHUVA"
-                  ? "bg-white text-[#0066FF] shadow-xs"
-                  : "text-slate-600 hover:text-[#0A1E46]"
-              }`}
-            >
-              <CloudRain className="h-3.5 w-3.5" />
-              Chuva (mm)
-            </button>
-          </div>
-        }
-      >
-        <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart
-              data={climateSeries}
-              margin={{ top: 10, right: 20, left: 0, bottom: 8 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-              <XAxis
-                dataKey="label"
-                tick={{ fontSize: 11, fill: "#475569" }}
-              />
-              <YAxis
-                yAxisId="left"
-                tick={{ fontSize: 11, fill: "#475569" }}
-                tickFormatter={(v) => formatInt(Number(v))}
-              />
-              <YAxis
-                yAxisId="right"
-                orientation="right"
-                tick={{ fontSize: 11, fill: "#D97706" }}
-                tickFormatter={(v) =>
-                  `${formatDecimal(Number(v), 0)}${
-                    climaMetric === "TEMP" ? "°C" : "mm"
-                  }`
-                }
-              />
-              <Tooltip
-                formatter={(value: unknown, name: unknown) => {
-                  const label = String(name ?? "");
-                  const num = Number(value ?? 0);
-                  if (label.includes("Temperatura")) {
-                    return [`${formatDecimal(num, 1)} °C`, label];
-                  }
-                  if (label.includes("Chuva")) {
-                    return [`${formatDecimal(num, 1)} mm`, label];
-                  }
-                  return [`${formatInt(num)} pçs`, label];
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar
-                yAxisId="left"
-                dataKey="demanda"
-                name="Demanda Líquida (pçs)"
-                fill="#0066FF"
-                radius={[4, 4, 0, 0]}
-              />
-              {climaMetric === "TEMP" ? (
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="tempMedia"
-                  name="Temperatura Média (°C)"
-                  stroke="#F59E0B"
-                  strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                />
-              ) : (
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="chuvaMm"
-                  name="Chuva Total Média (mm)"
-                  stroke="#0EA5E9"
-                  strokeWidth={2.5}
-                  dot={{ r: 3 }}
-                />
-              )}
-            </ComposedChart>
-          </ResponsiveContainer>
-        </div>
-      </ChartCard>
     </div>
   );
 }
