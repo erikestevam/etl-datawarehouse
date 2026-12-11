@@ -27,7 +27,12 @@ import {
   formatInt,
   formatPercent,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface MixGradePanelProps {
   vendasMix: BiVendasMix[];
@@ -80,6 +85,7 @@ export function MixGradePanel({
   const [filial, setFilial] = useState("ALL");
   const [colecao, setColecao] = useState("ALL");
   const [grupo, setGrupo] = useState("ALL");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const anosOptions = useMemo(() => {
     const set = new Set<number>();
@@ -391,12 +397,11 @@ export function MixGradePanel({
         />
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2.5 lg:grid-cols-2">
-        <ChartCard
-          title="Top 10 Coleções no Varejo (Clique para filtrar)"
-          subtitle="Demanda líquida + devoluções · filtra por Ano, UF e Loja"
-          className="min-h-0 h-full"
-        >
+      {(() => {
+        const colecoesTitle = "Top 10 Coleções no Varejo (Clique para filtrar)";
+        const colecoesSubtitle =
+          "Demanda líquida + devoluções · filtra por Ano, UF e Loja";
+        const colecoesContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -470,17 +475,14 @@ export function MixGradePanel({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <ChartCard
-          title="Curva de Grade por Tamanho (PP → G4 / Numérico)"
-          subtitle={
-            grupo === "ALL"
-              ? "Distribuição consolidada da rede por Ano"
-              : `Grade filtrada para o grupo ${grupo}`
-          }
-          className="min-h-0 h-full"
-        >
+        const gradeTitle = "Curva de Grade por Tamanho (PP → G4 / Numérico)";
+        const gradeSubtitle =
+          grupo === "ALL"
+            ? "Distribuição consolidada da rede por Ano"
+            : `Grade filtrada para o grupo ${grupo}`;
+        const gradeContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -516,13 +518,12 @@ export function MixGradePanel({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <ChartCard
-          title="Top 10 Grupos de Produto (Clique para filtrar Grade)"
-          subtitle="Volume bruto de vendas na rede varejista por Ano"
-          className="min-h-0 h-full"
-        >
+        const gruposTitle =
+          "Top 10 Grupos de Produto (Clique para filtrar Grade)";
+        const gruposSubtitle = "Volume bruto de vendas na rede varejista por Ano";
+        const gruposContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -587,19 +588,18 @@ export function MixGradePanel({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <ChartCard
-          title="Taxa de Devolução (%) por Grupo de Produto"
-          subtitle="Grupos com >= 300 pçs brutas · foco em ajuste de modelagem e troca"
-          className="min-h-0 h-full"
-          rightSlot={
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
-              <Percent className="h-3 w-3" />
-              Média {formatPercent(kpis.taxaDevMix, 1)}
-            </span>
-          }
-        >
+        const devolucaoTitle = "Taxa de Devolução (%) por Grupo de Produto";
+        const devolucaoSubtitle =
+          "Grupos com >= 300 pçs brutas · foco em ajuste de modelagem e troca";
+        const devolucaoRight = (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+            <Percent className="h-3 w-3" />
+            Média {formatPercent(kpis.taxaDevMix, 1)}
+          </span>
+        );
+        const devolucaoContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -643,8 +643,81 @@ export function MixGradePanel({
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
-      </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "colecoes",
+                title: colecoesTitle,
+                subtitle: colecoesSubtitle,
+                content: colecoesContent,
+              },
+              {
+                id: "grade",
+                title: gradeTitle,
+                subtitle: gradeSubtitle,
+                content: gradeContent,
+              },
+              {
+                id: "grupos",
+                title: gruposTitle,
+                subtitle: gruposSubtitle,
+                content: gruposContent,
+              },
+              {
+                id: "devolucao",
+                title: devolucaoTitle,
+                subtitle: devolucaoSubtitle,
+                rightSlot: devolucaoRight,
+                content: devolucaoContent,
+              },
+            ]}
+          >
+            <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-2.5 lg:grid-cols-2">
+              <ChartCard
+                title={colecoesTitle}
+                subtitle={colecoesSubtitle}
+                onToggleExpand={() => setExpandedChart("colecoes")}
+                className="min-h-0 h-full"
+              >
+                {colecoesContent}
+              </ChartCard>
+
+              <ChartCard
+                title={gradeTitle}
+                subtitle={gradeSubtitle}
+                onToggleExpand={() => setExpandedChart("grade")}
+                className="min-h-0 h-full"
+              >
+                {gradeContent}
+              </ChartCard>
+
+              <ChartCard
+                title={gruposTitle}
+                subtitle={gruposSubtitle}
+                onToggleExpand={() => setExpandedChart("grupos")}
+                className="min-h-0 h-full"
+              >
+                {gruposContent}
+              </ChartCard>
+
+              <ChartCard
+                title={devolucaoTitle}
+                subtitle={devolucaoSubtitle}
+                rightSlot={devolucaoRight}
+                onToggleExpand={() => setExpandedChart("devolucao")}
+                className="min-h-0 h-full"
+              >
+                {devolucaoContent}
+              </ChartCard>
+            </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

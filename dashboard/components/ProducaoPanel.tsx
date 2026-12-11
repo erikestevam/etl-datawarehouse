@@ -30,7 +30,12 @@ import {
   formatDecimal,
   formatInt,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface ProducaoPanelProps {
   rows: BiProducaoMensal[];
@@ -53,6 +58,7 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
   const [colecao, setColecao] = useState("ALL");
   const [grupo, setGrupo] = useState("ALL");
   const [compareMode, setCompareMode] = useState<"SERIES" | "YOY">("SERIES");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const activeYears =
     selectedYears.length > 0 ? selectedYears : yearsAvailable;
@@ -318,20 +324,16 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
       </div>
 
       {/* Gráficos em grid 2 linhas sem rolagem */}
-      <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
-        <ChartCard
-          title={
-            compareMode === "SERIES"
-              ? "Evolução Mensal da Produção Acabada (Abr/2024 – Out/2026)"
-              : "Comparação Sazonal Ano contra Ano (Janeiro a Dezembro)"
-          }
-          subtitle={
-            compareMode === "SERIES"
-              ? "Peças produzidas acabadas que deram entrada no estoque da Matriz"
-              : "Sobreposição mensal para comparar 2024, 2025 e 2026"
-          }
-          className="h-full"
-        >
+      {(() => {
+        const evolucaoTitle =
+          compareMode === "SERIES"
+            ? "Evolução Mensal da Produção Acabada (Abr/2024 – Out/2026)"
+            : "Comparação Sazonal Ano contra Ano (Janeiro a Dezembro)";
+        const evolucaoSubtitle =
+          compareMode === "SERIES"
+            ? "Peças produzidas acabadas que deram entrada no estoque da Matriz"
+            : "Sobreposição mensal para comparar 2024, 2025 e 2026";
+        const evolucaoContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               {compareMode === "SERIES" ? (
@@ -403,130 +405,182 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
               )}
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 min-h-0 h-full">
-          <ChartCard
-            title="Top 10 Coleções Produzidas"
-            subtitle="Clique em uma coleção para filtrar"
-            className="h-full"
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={topColecoes}
-                  layout="vertical"
-                  margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+        const colecoesTitle = "Top 10 Coleções Produzidas";
+        const colecoesSubtitle = "Clique em uma coleção para filtrar";
+        const colecoesContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={topColecoes}
+                layout="vertical"
+                margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10, fill: "#475569" }}
+                  tickFormatter={(v) => formatInt(Number(v))}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="nome"
+                  width={140}
+                  tick={{ fontSize: 10, fill: "#0A1E46" }}
+                />
+                <Tooltip
+                  formatter={(value: unknown) => [
+                    `${formatInt(Number(value ?? 0))} pçs`,
+                    "Produção",
+                  ]}
+                />
+                <Bar
+                  dataKey="pecas"
+                  name="Peças Produzidas"
+                  radius={[0, 4, 4, 0]}
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    const payload = entry?.payload as
+                      | { nome?: string }
+                      | undefined;
+                    const clicked = String(payload?.nome ?? "");
+                    if (!clicked) return;
+                    setColecao((prev) => (prev === clicked ? "ALL" : clicked));
+                  }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 10, fill: "#475569" }}
-                    tickFormatter={(v) => formatInt(Number(v))}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="nome"
-                    width={140}
-                    tick={{ fontSize: 10, fill: "#0A1E46" }}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown) => [
-                      `${formatInt(Number(value ?? 0))} pçs`,
-                      "Produção",
-                    ]}
-                  />
-                  <Bar
-                    dataKey="pecas"
-                    name="Peças Produzidas"
-                    radius={[0, 4, 4, 0]}
-                    cursor="pointer"
-                    onClick={(entry) => {
-                      const payload = entry?.payload as
-                        | { nome?: string }
-                        | undefined;
-                      const clicked = String(payload?.nome ?? "");
-                      if (!clicked) return;
-                      setColecao((prev) => (prev === clicked ? "ALL" : clicked));
-                    }}
-                  >
-                    {topColecoes.map((row) => (
-                      <Cell
-                        key={row.nome}
-                        fill={
-                          colecao === "ALL" || colecao === row.nome
-                            ? "#0066FF"
-                            : "#BFDBFE"
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </ChartCard>
+                  {topColecoes.map((row) => (
+                    <Cell
+                      key={row.nome}
+                      fill={
+                        colecao === "ALL" || colecao === row.nome
+                          ? "#0066FF"
+                          : "#BFDBFE"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
 
-          <ChartCard
-            title="Top 10 Grupos de Produto"
-            subtitle="Clique em um grupo para filtrar"
-            className="h-full"
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={topGrupos}
-                  layout="vertical"
-                  margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+        const gruposTitle = "Top 10 Grupos de Produto";
+        const gruposSubtitle = "Clique em um grupo para filtrar";
+        const gruposContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={topGrupos}
+                layout="vertical"
+                margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10, fill: "#475569" }}
+                  tickFormatter={(v) => formatInt(Number(v))}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="nome"
+                  width={140}
+                  tick={{ fontSize: 10, fill: "#0A1E46" }}
+                />
+                <Tooltip
+                  formatter={(value: unknown) => [
+                    `${formatInt(Number(value ?? 0))} pçs`,
+                    "Produção",
+                  ]}
+                />
+                <Bar
+                  dataKey="pecas"
+                  name="Peças Produzidas"
+                  radius={[0, 4, 4, 0]}
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    const payload = entry?.payload as
+                      | { nome?: string }
+                      | undefined;
+                    const clicked = String(payload?.nome ?? "");
+                    if (!clicked) return;
+                    setGrupo((prev) => (prev === clicked ? "ALL" : clicked));
+                  }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 10, fill: "#475569" }}
-                    tickFormatter={(v) => formatInt(Number(v))}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="nome"
-                    width={140}
-                    tick={{ fontSize: 10, fill: "#0A1E46" }}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown) => [
-                      `${formatInt(Number(value ?? 0))} pçs`,
-                      "Produção",
-                    ]}
-                  />
-                  <Bar
-                    dataKey="pecas"
-                    name="Peças Produzidas"
-                    radius={[0, 4, 4, 0]}
-                    cursor="pointer"
-                    onClick={(entry) => {
-                      const payload = entry?.payload as
-                        | { nome?: string }
-                        | undefined;
-                      const clicked = String(payload?.nome ?? "");
-                      if (!clicked) return;
-                      setGrupo((prev) => (prev === clicked ? "ALL" : clicked));
-                    }}
-                  >
-                    {topGrupos.map((row) => (
-                      <Cell
-                        key={row.nome}
-                        fill={
-                          grupo === "ALL" || grupo === row.nome
-                            ? "#0A1E46"
-                            : "#CBD5E1"
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+                  {topGrupos.map((row) => (
+                    <Cell
+                      key={row.nome}
+                      fill={
+                        grupo === "ALL" || grupo === row.nome
+                          ? "#0A1E46"
+                          : "#CBD5E1"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "evolucao",
+                title: evolucaoTitle,
+                subtitle: evolucaoSubtitle,
+                content: evolucaoContent,
+              },
+              {
+                id: "colecoes",
+                title: colecoesTitle,
+                subtitle: colecoesSubtitle,
+                content: colecoesContent,
+              },
+              {
+                id: "grupos",
+                title: gruposTitle,
+                subtitle: gruposSubtitle,
+                content: gruposContent,
+              },
+            ]}
+          >
+            <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
+              <ChartCard
+                title={evolucaoTitle}
+                subtitle={evolucaoSubtitle}
+                onToggleExpand={() => setExpandedChart("evolucao")}
+                className="h-full"
+              >
+                {evolucaoContent}
+              </ChartCard>
+
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 min-h-0 h-full">
+                <ChartCard
+                  title={colecoesTitle}
+                  subtitle={colecoesSubtitle}
+                  onToggleExpand={() => setExpandedChart("colecoes")}
+                  className="h-full"
+                >
+                  {colecoesContent}
+                </ChartCard>
+
+                <ChartCard
+                  title={gruposTitle}
+                  subtitle={gruposSubtitle}
+                  onToggleExpand={() => setExpandedChart("grupos")}
+                  className="h-full"
+                >
+                  {gruposContent}
+                </ChartCard>
+              </div>
             </div>
-          </ChartCard>
-        </div>
-      </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

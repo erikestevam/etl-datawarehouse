@@ -34,7 +34,12 @@ import {
   formatInt,
   formatPercent,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface CoberturaConsignadoPanelProps {
   filiais: BiFilial[];
@@ -54,6 +59,7 @@ export function CoberturaConsignadoPanel({
   const [ano, setAno] = useState("ALL");
   const [uf, setUf] = useState("ALL");
   const [filial, setFilial] = useState("ALL");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const anosOptions = useMemo(() => {
     const set = new Set<number>();
@@ -331,176 +337,156 @@ export function CoberturaConsignadoPanel({
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
-          <ChartCard
-            title="Cobertura de Estoque por Loja (Meses — Clique para filtrar)"
-            subtitle="Vermelho/Âmbar <= 4m (Ruptura) · Verde 4–12m (Ideal) · Azul > 12m (Excesso)"
-            className="min-h-0 h-full"
-            rightSlot={
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
-                <AlertTriangle className="h-3 w-3" />
-                Meta 4–12m
-              </span>
-            }
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={coberturaPorLoja}
-                  margin={{ top: 8, right: 14, left: -12, bottom: 2 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis
-                    dataKey="curta"
-                    tick={{ fontSize: 10.5, fill: "#475569" }}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 10.5, fill: "#475569" }}
-                    tickFormatter={(v) => `${Number(v)}m`}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown, _name: unknown, item) => {
-                      const row = item?.payload as
-                        | { saldo?: number; giroMensal?: number }
-                        | undefined;
-                      return [
-                        `${formatDecimal(Number(value), 2)} meses (Saldo ${formatInt(row?.saldo ?? 0)} · Giro ${formatInt(row?.giroMensal ?? 0)}/mês)`,
-                        "Cobertura",
-                      ];
-                    }}
-                    contentStyle={{
-                      borderRadius: 10,
-                      border: "1px solid #cbd5e1",
-                      fontSize: 12,
-                    }}
-                  />
-                  <ReferenceLine
-                    y={4}
-                    stroke="#e11d48"
-                    strokeDasharray="4 4"
-                  />
-                  <ReferenceLine
-                    y={12}
-                    stroke="#2563eb"
-                    strokeDasharray="4 4"
-                  />
-                  <Bar
-                    dataKey="coberturaMeses"
-                    name="Cobertura (Meses)"
-                    radius={[4, 4, 0, 0]}
-                    className="cursor-pointer"
-                    onClick={(entry) => {
-                      const p = (
-                        entry as unknown as {
-                          payload?: { filial_nome?: string };
-                        }
-                      )?.payload;
-                      if (p?.filial_nome) {
-                        setFilial((cur) =>
-                          cur === p.filial_nome
-                            ? "ALL"
-                            : (p.filial_nome ?? "ALL")
-                        );
+      {(() => {
+        const lojasTitle =
+          "Cobertura de Estoque por Loja (Meses — Clique para filtrar)";
+        const lojasSubtitle =
+          "Vermelho/Âmbar <= 4m (Ruptura) · Verde 4–12m (Ideal) · Azul > 12m (Excesso)";
+        const lojasRight = (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+            <AlertTriangle className="h-3 w-3" />
+            Meta 4–12m
+          </span>
+        );
+        const lojasContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={coberturaPorLoja}
+                margin={{ top: 8, right: 14, left: -12, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis
+                  dataKey="curta"
+                  tick={{ fontSize: 10.5, fill: "#475569" }}
+                />
+                <YAxis
+                  tick={{ fontSize: 10.5, fill: "#475569" }}
+                  tickFormatter={(v) => `${Number(v)}m`}
+                />
+                <Tooltip
+                  formatter={(value: unknown, _name: unknown, item) => {
+                    const row = item?.payload as
+                      | { saldo?: number; giroMensal?: number }
+                      | undefined;
+                    return [
+                      `${formatDecimal(Number(value), 2)} meses (Saldo ${formatInt(row?.saldo ?? 0)} · Giro ${formatInt(row?.giroMensal ?? 0)}/mês)`,
+                      "Cobertura",
+                    ];
+                  }}
+                  contentStyle={{
+                    borderRadius: 10,
+                    border: "1px solid #cbd5e1",
+                    fontSize: 12,
+                  }}
+                />
+                <ReferenceLine y={4} stroke="#e11d48" strokeDasharray="4 4" />
+                <ReferenceLine y={12} stroke="#2563eb" strokeDasharray="4 4" />
+                <Bar
+                  dataKey="coberturaMeses"
+                  name="Cobertura (Meses)"
+                  radius={[4, 4, 0, 0]}
+                  className="cursor-pointer"
+                  onClick={(entry) => {
+                    const p = (
+                      entry as unknown as {
+                        payload?: { filial_nome?: string };
                       }
-                    }}
-                  >
-                    {coberturaPorLoja.map((entry) => {
-                      const dimmed =
-                        filial !== "ALL" && filial !== entry.filial_nome;
-                      let color = "#059669";
-                      if (entry.coberturaMeses <= 4) color = "#e11d48";
-                      else if (entry.coberturaMeses > 12) color = "#2563eb";
-                      return (
-                        <Cell
-                          key={entry.filial_nome}
-                          fill={dimmed ? "#cbd5e1" : color}
-                        />
+                    )?.payload;
+                    if (p?.filial_nome) {
+                      setFilial((cur) =>
+                        cur === p.filial_nome ? "ALL" : (p.filial_nome ?? "ALL")
                       );
-                    })}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </ChartCard>
-
-          <ChartCard
-            title="Cobertura em Meses por Coleção (Top 10 em Saldo)"
-            subtitle="Vermelho <= 4m · Verde 4–12m (Ideal) · Azul > 12m (Excesso parado)"
-            className="min-h-0 h-full"
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={coberturaColecoes}
-                  layout="vertical"
-                  margin={{ top: 4, right: 16, left: 6, bottom: 2 }}
+                    }
+                  }}
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#e2e8f0"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 10.5, fill: "#475569" }}
-                    tickFormatter={(v) => `${Number(v)}m`}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="colecao"
-                    width={136}
-                    tick={{ fontSize: 10, fill: "#334155" }}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown, _name: unknown, item) => {
-                      const row = item?.payload as
-                        | { saldo?: number; giroMensal?: number }
-                        | undefined;
-                      return [
-                        `${formatDecimal(Number(value), 1)} meses (Saldo ${formatInt(row?.saldo ?? 0)} pçs · Giro ${formatInt(row?.giroMensal ?? 0)}/mês)`,
-                        "Cobertura",
-                      ];
-                    }}
-                    contentStyle={{
-                      borderRadius: 10,
-                      border: "1px solid #cbd5e1",
-                      fontSize: 12,
-                    }}
-                  />
-                  <ReferenceLine
-                    x={4}
-                    stroke="#e11d48"
-                    strokeDasharray="4 4"
-                  />
-                  <ReferenceLine
-                    x={12}
-                    stroke="#2563eb"
-                    strokeDasharray="4 4"
-                  />
-                  <Bar
-                    dataKey="coberturaMeses"
-                    name="Cobertura (Meses)"
-                    radius={[0, 4, 4, 0]}
-                  >
-                    {coberturaColecoes.map((entry) => {
-                      let color = "#059669";
-                      if (entry.coberturaMeses <= 4) color = "#e11d48";
-                      else if (entry.coberturaMeses > 12) color = "#2563eb";
-                      return <Cell key={entry.colecao} fill={color} />;
-                    })}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </ChartCard>
-        </div>
+                  {coberturaPorLoja.map((entry) => {
+                    const dimmed =
+                      filial !== "ALL" && filial !== entry.filial_nome;
+                    let color = "#059669";
+                    if (entry.coberturaMeses <= 4) color = "#e11d48";
+                    else if (entry.coberturaMeses > 12) color = "#2563eb";
+                    return (
+                      <Cell
+                        key={entry.filial_nome}
+                        fill={dimmed ? "#cbd5e1" : color}
+                      />
+                    );
+                  })}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
 
-        <ChartCard
-          title="Desempenho Mensal do Consignado (Remessas vs. Devoluções)"
-          subtitle="Sazonalidade de envio de consignado para lojas e taxa de retorno de peças"
-          className="min-h-0 flex-1"
-        >
+        const colecoesTitle =
+          "Cobertura em Meses por Coleção (Top 10 em Saldo)";
+        const colecoesSubtitle =
+          "Vermelho <= 4m · Verde 4–12m (Ideal) · Azul > 12m (Excesso parado)";
+        const colecoesContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={coberturaColecoes}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 6, bottom: 2 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#e2e8f0"
+                  horizontal={false}
+                />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10.5, fill: "#475569" }}
+                  tickFormatter={(v) => `${Number(v)}m`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="colecao"
+                  width={136}
+                  tick={{ fontSize: 10, fill: "#334155" }}
+                />
+                <Tooltip
+                  formatter={(value: unknown, _name: unknown, item) => {
+                    const row = item?.payload as
+                      | { saldo?: number; giroMensal?: number }
+                      | undefined;
+                    return [
+                      `${formatDecimal(Number(value), 1)} meses (Saldo ${formatInt(row?.saldo ?? 0)} pçs · Giro ${formatInt(row?.giroMensal ?? 0)}/mês)`,
+                      "Cobertura",
+                    ];
+                  }}
+                  contentStyle={{
+                    borderRadius: 10,
+                    border: "1px solid #cbd5e1",
+                    fontSize: 12,
+                  }}
+                />
+                <ReferenceLine x={4} stroke="#e11d48" strokeDasharray="4 4" />
+                <ReferenceLine x={12} stroke="#2563eb" strokeDasharray="4 4" />
+                <Bar
+                  dataKey="coberturaMeses"
+                  name="Cobertura (Meses)"
+                  radius={[0, 4, 4, 0]}
+                >
+                  {coberturaColecoes.map((entry) => {
+                    let color = "#059669";
+                    if (entry.coberturaMeses <= 4) color = "#e11d48";
+                    else if (entry.coberturaMeses > 12) color = "#2563eb";
+                    return <Cell key={entry.colecao} fill={color} />;
+                  })}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
+
+        const consignadoTitle =
+          "Desempenho Mensal do Consignado (Remessas vs. Devoluções)";
+        const consignadoSubtitle =
+          "Sazonalidade de envio de consignado para lojas e taxa de retorno de peças";
+        const consignadoContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
@@ -565,8 +551,68 @@ export function CoberturaConsignadoPanel({
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
-      </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "lojas",
+                title: lojasTitle,
+                subtitle: lojasSubtitle,
+                rightSlot: lojasRight,
+                content: lojasContent,
+              },
+              {
+                id: "colecoes",
+                title: colecoesTitle,
+                subtitle: colecoesSubtitle,
+                content: colecoesContent,
+              },
+              {
+                id: "consignado",
+                title: consignadoTitle,
+                subtitle: consignadoSubtitle,
+                content: consignadoContent,
+              },
+            ]}
+          >
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
+                <ChartCard
+                  title={lojasTitle}
+                  subtitle={lojasSubtitle}
+                  rightSlot={lojasRight}
+                  onToggleExpand={() => setExpandedChart("lojas")}
+                  className="min-h-0 h-full"
+                >
+                  {lojasContent}
+                </ChartCard>
+
+                <ChartCard
+                  title={colecoesTitle}
+                  subtitle={colecoesSubtitle}
+                  onToggleExpand={() => setExpandedChart("colecoes")}
+                  className="min-h-0 h-full"
+                >
+                  {colecoesContent}
+                </ChartCard>
+              </div>
+
+              <ChartCard
+                title={consignadoTitle}
+                subtitle={consignadoSubtitle}
+                onToggleExpand={() => setExpandedChart("consignado")}
+                className="min-h-0 flex-1"
+              >
+                {consignadoContent}
+              </ChartCard>
+            </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

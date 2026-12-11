@@ -30,7 +30,12 @@ import {
   formatInt,
   formatPercent,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface VendasPanelProps {
   rows: BiMovimentoMensal[];
@@ -61,6 +66,7 @@ export function VendasPanel({ rows }: VendasPanelProps) {
   const [filial, setFilial] = useState("ALL");
   const [escopo, setEscopo] = useState<EscopoComercial>("VENDAS");
   const [compareMode, setCompareMode] = useState<"SERIES" | "YOY">("SERIES");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const activeYears =
     selectedYears.length > 0 ? selectedYears : yearsAvailable;
@@ -426,20 +432,16 @@ export function VendasPanel({ rows }: VendasPanelProps) {
       </div>
 
       {/* Gráficos ocupando toda a tela restante */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <ChartCard
-          title={
-            compareMode === "SERIES"
-              ? `Evolução Mensal: ${primaryLabel} vs. ${secondaryLabel}`
-              : `Comparativo Anual (${primaryLabel} · Jan–Dez)`
-          }
-          subtitle={
-            compareMode === "SERIES"
-              ? "Acompanhamento mensal de volume comercializado e devoluções"
-              : "Sobreposição ano contra ano para comparação de sazonalidade"
-          }
-          className="lg:col-span-7 h-full"
-        >
+      {(() => {
+        const evolucaoTitle =
+          compareMode === "SERIES"
+            ? `Evolução Mensal: ${primaryLabel} vs. ${secondaryLabel}`
+            : `Comparativo Anual (${primaryLabel} · Jan–Dez)`;
+        const evolucaoSubtitle =
+          compareMode === "SERIES"
+            ? "Acompanhamento mensal de volume comercializado e devoluções"
+            : "Sobreposição ano contra ano para comparação de sazonalidade";
+        const evolucaoContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               {compareMode === "SERIES" ? (
@@ -523,13 +525,12 @@ export function VendasPanel({ rows }: VendasPanelProps) {
               )}
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <ChartCard
-          title={`Ranking por Filial · ${primaryLabel} (Clique para filtrar)`}
-          subtitle="Desempenho comparado entre as 5 lojas de varejo (ES, SP e SC)"
-          className="lg:col-span-5 h-full"
-        >
+        const rankingTitle = `Ranking por Filial · ${primaryLabel} (Clique para filtrar)`;
+        const rankingSubtitle =
+          "Desempenho comparado entre as 5 lojas de varejo (ES, SP e SC)";
+        const rankingContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -584,8 +585,49 @@ export function VendasPanel({ rows }: VendasPanelProps) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
-      </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "evolucao",
+                title: evolucaoTitle,
+                subtitle: evolucaoSubtitle,
+                content: evolucaoContent,
+              },
+              {
+                id: "ranking",
+                title: rankingTitle,
+                subtitle: rankingSubtitle,
+                content: rankingContent,
+              },
+            ]}
+          >
+            <div className="flex-1 min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-12">
+              <ChartCard
+                title={evolucaoTitle}
+                subtitle={evolucaoSubtitle}
+                onToggleExpand={() => setExpandedChart("evolucao")}
+                className="lg:col-span-7 h-full"
+              >
+                {evolucaoContent}
+              </ChartCard>
+
+              <ChartCard
+                title={rankingTitle}
+                subtitle={rankingSubtitle}
+                onToggleExpand={() => setExpandedChart("ranking")}
+                className="lg:col-span-5 h-full"
+              >
+                {rankingContent}
+              </ChartCard>
+            </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

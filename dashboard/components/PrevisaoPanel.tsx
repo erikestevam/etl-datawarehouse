@@ -32,7 +32,12 @@ import {
   formatInt,
   formatPercent,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface PrevisaoPanelProps {
   previsaoMensal: BiPrevisaoMensal[];
@@ -80,6 +85,7 @@ export function PrevisaoPanel({
   const [nivelBacktest, setNivelBacktest] = useState<
     "linha" | "colecao" | "modelo"
   >("linha");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const filialOptions = useMemo(() => {
     const set = new Set<string>();
@@ -294,18 +300,17 @@ export function PrevisaoPanel({
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5">
-        <ChartCard
-          title={`Previsão de Demanda Varejo — Real vs. XGBoost vs. Random Forest (${filialNome})`}
-          subtitle="Série mensal completa (Abr/24–Set/26 reais) + projeção recursiva Q4/2026 (Out–Dez/26 em destaque)"
-          className="min-h-0 flex-[1.2]"
-          rightSlot={
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-              <Activity className="h-3 w-3" />
-              Q4/26 = {formatInt(kpiPrevisoes.triXgb)} pçs
-            </span>
-          }
-        >
+      {(() => {
+        const serieTitle = `Previsão de Demanda Varejo — Real vs. XGBoost vs. Random Forest (${filialNome})`;
+        const serieSubtitle =
+          "Série mensal completa (Abr/24–Set/26 reais) + projeção recursiva Q4/2026 (Out–Dez/26 em destaque)";
+        const serieRight = (
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+            <Activity className="h-3 w-3" />
+            Q4/26 = {formatInt(kpiPrevisoes.triXgb)} pçs
+          </span>
+        );
+        const serieContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
@@ -389,115 +394,172 @@ export function PrevisaoPanel({
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
-          <ChartCard
-            title={`Erro WAPE (%) por Horizonte H1–H4 — ${NIVEL_LABELS[nivelBacktest]}`}
-            subtitle="Comparação temporal entre XGBoost, Random Forest e Baseline MM8 (menor é melhor)"
-            className="min-h-0 h-full"
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={metricasNivel}
-                  margin={{ top: 8, right: 12, left: -12, bottom: 2 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: "#475569" }}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "#475569" }}
-                    tickFormatter={(v) => `${Number(v)}%`}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown, name: unknown) => [
-                      formatPercent(Number(value), 2),
-                      String(name ?? ""),
-                    ]}
-                    contentStyle={{
-                      borderRadius: 10,
-                      border: "1px solid #cbd5e1",
-                      fontSize: 12,
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar
-                    dataKey="wmape_xgb"
-                    name="XGBoost (WMAPE)"
-                    fill="#2563eb"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="wmape_rf"
-                    name="Random Forest (WMAPE)"
-                    fill="#059669"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="wmape_mm8"
-                    name="Média Móvel 8s"
-                    fill="#94a3b8"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </ChartCard>
+        const wmapeTitle = `Erro WAPE (%) por Horizonte H1–H4 — ${NIVEL_LABELS[nivelBacktest]}`;
+        const wmapeSubtitle =
+          "Comparação temporal entre XGBoost, Random Forest e Baseline MM8 (menor é melhor)";
+        const wmapeContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={metricasNivel}
+                margin={{ top: 8, right: 12, left: -12, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 11, fill: "#475569" }}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: "#475569" }}
+                  tickFormatter={(v) => `${Number(v)}%`}
+                />
+                <Tooltip
+                  formatter={(value: unknown, name: unknown) => [
+                    formatPercent(Number(value), 2),
+                    String(name ?? ""),
+                  ]}
+                  contentStyle={{
+                    borderRadius: 10,
+                    border: "1px solid #cbd5e1",
+                    fontSize: 12,
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar
+                  dataKey="wmape_xgb"
+                  name="XGBoost (WMAPE)"
+                  fill="#2563eb"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="wmape_rf"
+                  name="Random Forest (WMAPE)"
+                  fill="#059669"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="wmape_mm8"
+                  name="Média Móvel 8s"
+                  fill="#94a3b8"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
 
-          <ChartCard
-            title="Explicabilidade do Modelo — Top 10 Variáveis (|SHAP| Médio)"
-            subtitle="Peso das defasagens de venda, clima INMET e indicadores IBGE na decisão do XGBoost"
-            className="min-h-0 h-full"
+        const shapTitle =
+          "Explicabilidade do Modelo — Top 10 Variáveis (|SHAP| Médio)";
+        const shapSubtitle =
+          "Peso das defasagens de venda, clima INMET e indicadores IBGE na decisão do XGBoost";
+        const shapContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={topShap}
+                layout="vertical"
+                margin={{ top: 4, right: 18, left: 10, bottom: 2 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#e2e8f0"
+                  horizontal={false}
+                />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: "#475569" }}
+                  tickFormatter={(v) => formatDecimal(Number(v), 0)}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  width={150}
+                  tick={{ fontSize: 10.5, fill: "#334155" }}
+                />
+                <Tooltip
+                  formatter={(value: unknown) => [
+                    `${formatDecimal(Number(value), 2)} |SHAP|`,
+                    "Impacto Médio",
+                  ]}
+                  contentStyle={{
+                    borderRadius: 10,
+                    border: "1px solid #cbd5e1",
+                    fontSize: 12,
+                  }}
+                />
+                <Bar
+                  dataKey="mean_abs_shap"
+                  name="Importância |SHAP|"
+                  fill="#4f46e5"
+                  radius={[0, 4, 4, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "serie",
+                title: serieTitle,
+                subtitle: serieSubtitle,
+                rightSlot: serieRight,
+                content: serieContent,
+              },
+              {
+                id: "wmape",
+                title: wmapeTitle,
+                subtitle: wmapeSubtitle,
+                content: wmapeContent,
+              },
+              {
+                id: "shap",
+                title: shapTitle,
+                subtitle: shapSubtitle,
+                content: shapContent,
+              },
+            ]}
           >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={topShap}
-                  layout="vertical"
-                  margin={{ top: 4, right: 18, left: 10, bottom: 2 }}
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+              <ChartCard
+                title={serieTitle}
+                subtitle={serieSubtitle}
+                rightSlot={serieRight}
+                onToggleExpand={() => setExpandedChart("serie")}
+                className="min-h-0 flex-[1.2]"
+              >
+                {serieContent}
+              </ChartCard>
+
+              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
+                <ChartCard
+                  title={wmapeTitle}
+                  subtitle={wmapeSubtitle}
+                  onToggleExpand={() => setExpandedChart("wmape")}
+                  className="min-h-0 h-full"
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#e2e8f0"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 11, fill: "#475569" }}
-                    tickFormatter={(v) => formatDecimal(Number(v), 0)}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="label"
-                    width={150}
-                    tick={{ fontSize: 10.5, fill: "#334155" }}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown) => [
-                      `${formatDecimal(Number(value), 2)} |SHAP|`,
-                      "Impacto Médio",
-                    ]}
-                    contentStyle={{
-                      borderRadius: 10,
-                      border: "1px solid #cbd5e1",
-                      fontSize: 12,
-                    }}
-                  />
-                  <Bar
-                    dataKey="mean_abs_shap"
-                    name="Importância |SHAP|"
-                    fill="#4f46e5"
-                    radius={[0, 4, 4, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+                  {wmapeContent}
+                </ChartCard>
+
+                <ChartCard
+                  title={shapTitle}
+                  subtitle={shapSubtitle}
+                  onToggleExpand={() => setExpandedChart("shap")}
+                  className="min-h-0 h-full"
+                >
+                  {shapContent}
+                </ChartCard>
+              </div>
             </div>
-          </ChartCard>
-        </div>
-      </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

@@ -26,7 +26,12 @@ import {
   formatInt,
   formatPercent,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface CadastrosPanelProps {
   resumo: BiCadastrosResumo[];
@@ -39,6 +44,7 @@ export function CadastrosPanel({ resumo }: CadastrosPanelProps) {
   const [statusFiltro, setStatusFiltro] = useState<
     "ALL" | "COMPLETE" | "INCOMPLETE"
   >("ALL");
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const colecaoOptions = useMemo(() => {
     const vals = new Set<string>();
@@ -253,12 +259,11 @@ export function CadastrosPanel({ resumo }: CadastrosPanelProps) {
       </div>
 
       {/* Gráficos ocupando 100% da altura restante sem scroll */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <ChartCard
-          title="Top 12 Coleções por Volume de SKUs"
-          subtitle="Clique em uma barra para filtrar a coleção em todo o painel"
-          className="lg:col-span-7 h-full"
-        >
+      {(() => {
+        const colecoesTitle = "Top 12 Coleções por Volume de SKUs";
+        const colecoesSubtitle =
+          "Clique em uma barra para filtrar a coleção em todo o painel";
+        const colecoesContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -330,96 +335,148 @@ export function CadastrosPanel({ resumo }: CadastrosPanelProps) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </ChartCard>
+        );
 
-        <div className="lg:col-span-5 grid grid-rows-2 gap-3 min-h-0 h-full">
-          <ChartCard
-            title="Causa das Pendências Cadastrais"
-            subtitle="Atributos ausentes nos SKUs incompletos"
-            className="h-full"
-          >
-            {atributosChart.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-lg bg-emerald-50/70 text-xs font-medium text-emerald-700">
-                Nenhum SKU incompleto para os filtros selecionados.
-              </div>
-            ) : (
-              <div className="h-full w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={atributosChart}
-                    layout="vertical"
-                    margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis
-                      type="number"
-                      tick={{ fontSize: 11, fill: "#475569" }}
-                      tickFormatter={(v) => formatInt(Number(v))}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="atributo"
-                      width={105}
-                      tick={{ fontSize: 11, fill: "#0A1E46" }}
-                    />
-                    <Tooltip
-                      formatter={(value: unknown) => [
-                        `${formatInt(Number(value ?? 0))} SKUs`,
-                        "Incompletos",
-                      ]}
-                    />
-                    <Bar
-                      dataKey="skus"
-                      name="SKUs Incompletos"
-                      fill="#F59E0B"
-                      radius={[0, 4, 4, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </ChartCard>
-
-          <ChartCard
-            title="Completude por Situação no ERP"
-            subtitle="Proporção de SKUs completos e pendentes entre Ativos e Inativos"
-            className="h-full"
-          >
+        const pendenciasTitle = "Causa das Pendências Cadastrais";
+        const pendenciasSubtitle = "Atributos ausentes nos SKUs incompletos";
+        const pendenciasContent =
+          atributosChart.length === 0 ? (
+            <div className="flex h-full items-center justify-center rounded-lg bg-emerald-50/70 text-xs font-medium text-emerald-700">
+              Nenhum SKU incompleto para os filtros selecionados.
+            </div>
+          ) : (
             <div className="h-full w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={situacaoChart}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="47%"
-                    innerRadius="50%"
-                    outerRadius="78%"
-                    paddingAngle={2}
-                  >
-                    {situacaoChart.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value: unknown, name: unknown) => {
-                      const num = Number(value ?? 0);
-                      const pct =
-                        kpis.totalSkus > 0 ? (num / kpis.totalSkus) * 100 : 0;
-                      return [
-                        `${formatInt(num)} SKUs (${formatPercent(pct)})`,
-                        String(name ?? ""),
-                      ];
-                    }}
+                <BarChart
+                  data={atributosChart}
+                  layout="vertical"
+                  margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    tick={{ fontSize: 11, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
                   />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
+                  <YAxis
+                    type="category"
+                    dataKey="atributo"
+                    width={105}
+                    tick={{ fontSize: 11, fill: "#0A1E46" }}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown) => [
+                      `${formatInt(Number(value ?? 0))} SKUs`,
+                      "Incompletos",
+                    ]}
+                  />
+                  <Bar
+                    dataKey="skus"
+                    name="SKUs Incompletos"
+                    fill="#F59E0B"
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
               </ResponsiveContainer>
             </div>
-          </ChartCard>
-        </div>
-      </div>
+          );
+
+        const situacaoTitle = "Completude por Situação no ERP";
+        const situacaoSubtitle =
+          "Proporção de SKUs completos e pendentes entre Ativos e Inativos";
+        const situacaoContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={situacaoChart}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="47%"
+                  innerRadius="50%"
+                  outerRadius="78%"
+                  paddingAngle={2}
+                >
+                  {situacaoChart.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value: unknown, name: unknown) => {
+                    const num = Number(value ?? 0);
+                    const pct =
+                      kpis.totalSkus > 0 ? (num / kpis.totalSkus) * 100 : 0;
+                    return [
+                      `${formatInt(num)} SKUs (${formatPercent(pct)})`,
+                      String(name ?? ""),
+                    ];
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "colecoes",
+                title: colecoesTitle,
+                subtitle: colecoesSubtitle,
+                content: colecoesContent,
+              },
+              {
+                id: "pendencias",
+                title: pendenciasTitle,
+                subtitle: pendenciasSubtitle,
+                content: pendenciasContent,
+              },
+              {
+                id: "situacao",
+                title: situacaoTitle,
+                subtitle: situacaoSubtitle,
+                content: situacaoContent,
+              },
+            ]}
+          >
+            <div className="flex-1 min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-12">
+              <ChartCard
+                title={colecoesTitle}
+                subtitle={colecoesSubtitle}
+                onToggleExpand={() => setExpandedChart("colecoes")}
+                className="lg:col-span-7 h-full"
+              >
+                {colecoesContent}
+              </ChartCard>
+
+              <div className="lg:col-span-5 grid grid-rows-2 gap-3 min-h-0 h-full">
+                <ChartCard
+                  title={pendenciasTitle}
+                  subtitle={pendenciasSubtitle}
+                  onToggleExpand={() => setExpandedChart("pendencias")}
+                  className="h-full"
+                >
+                  {pendenciasContent}
+                </ChartCard>
+
+                <ChartCard
+                  title={situacaoTitle}
+                  subtitle={situacaoSubtitle}
+                  onToggleExpand={() => setExpandedChart("situacao")}
+                  className="h-full"
+                >
+                  {situacaoContent}
+                </ChartCard>
+              </div>
+            </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }

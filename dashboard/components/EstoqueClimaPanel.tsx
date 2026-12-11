@@ -33,7 +33,12 @@ import {
   formatDecimal,
   formatInt,
 } from "@/lib/supabase";
-import { ChartCard, FilterSelect, KpiCard } from "./KpiCard";
+import {
+  ChartCard,
+  ChartFocusContainer,
+  FilterSelect,
+  KpiCard,
+} from "./KpiCard";
 
 interface EstoqueClimaPanelProps {
   filiais: BiFilial[];
@@ -55,6 +60,7 @@ export function EstoqueClimaPanel({
   const [climaView, setClimaView] = useState<"TEMPORAL" | "DISPERSAO">(
     "TEMPORAL"
   );
+  const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const ufOptions = useMemo(() => {
     const set = new Set<string>();
@@ -393,260 +399,254 @@ export function EstoqueClimaPanel({
       </div>
 
       {/* Grid 2 linhas ocupando 100% da altura restante */}
-      <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
-        {/* Linha 1: Mapa IBGE + Estoque por Coleção */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 min-h-0 h-full">
-          <ChartCard
-            title="Mapa Geográfico (IBGE + Estação INMET)"
-            subtitle="Clique em uma unidade para filtrar Estoque & Clima"
-            className="lg:col-span-6 h-full"
-          >
-            <div className="h-full grid grid-cols-1 gap-3 md:grid-cols-12 min-h-0">
-              <div className="md:col-span-6 h-full rounded-xl border border-slate-200 bg-gradient-to-br from-[#EAF3FF] to-[#F8FAFC] p-2 flex items-center justify-center min-h-0">
-                <svg
-                  viewBox="0 0 320 230"
-                  className="h-full w-full select-none"
-                  role="img"
-                  aria-label="Mapa de coordenadas IBGE das filiais"
-                >
-                  {[45, 95, 145, 195].map((y) => (
-                    <line
-                      key={`h-${y}`}
-                      x1={16}
-                      y1={y}
-                      x2={304}
-                      y2={y}
-                      stroke="#CBD5E1"
-                      strokeDasharray="3 3"
-                      strokeWidth={0.8}
-                    />
-                  ))}
-                  {[60, 130, 200, 270].map((x) => (
-                    <line
-                      key={`v-${x}`}
-                      x1={x}
-                      y1={12}
-                      x2={x}
-                      y2={216}
-                      stroke="#CBD5E1"
-                      strokeDasharray="3 3"
-                      strokeWidth={0.8}
-                    />
-                  ))}
-                  {geoBranches.map((b) => {
-                    const cx = (b.xPct / 100) * 320;
-                    const cy = (b.yPct / 100) * 230;
-                    const active = filial === "ALL" || filial === b.nome;
-                    const isExact = filial === b.nome;
-                    return (
-                      <g
-                        key={b.filial_codigo}
-                        className="cursor-pointer"
-                        onClick={() =>
-                          setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
-                        }
-                      >
-                        <circle
-                          cx={cx}
-                          cy={cy}
-                          r={b.radius}
-                          fill={isExact ? "#0A1E46" : "#0066FF"}
-                          fillOpacity={active ? 0.28 : 0.08}
-                          stroke={isExact ? "#0A1E46" : "#0066FF"}
-                          strokeWidth={isExact ? 2.5 : 1.5}
-                        />
-                        <circle
-                          cx={cx}
-                          cy={cy}
-                          r={4}
-                          fill={isExact ? "#F59E0B" : "#0066FF"}
-                        />
-                        <text
-                          x={cx + 8}
-                          y={cy + 3}
-                          fontSize={9}
-                          fontWeight={600}
-                          fill={active ? "#0A1E46" : "#94A3B8"}
-                        >
-                          {b.municipio ?? b.nome} ({b.uf})
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div className="md:col-span-6 h-full overflow-y-auto pr-1 space-y-1.5 min-h-0">
+      {(() => {
+        const mapaTitle = "Mapa Geográfico (IBGE + Estação INMET)";
+        const mapaSubtitle =
+          "Clique em uma unidade para filtrar Estoque & Clima";
+        const mapaContent = (
+          <div className="h-full grid grid-cols-1 gap-3 md:grid-cols-12 min-h-0">
+            <div className="md:col-span-6 h-full rounded-xl border border-slate-200 bg-gradient-to-br from-[#EAF3FF] to-[#F8FAFC] p-2 flex items-center justify-center min-h-0">
+              <svg
+                viewBox="0 0 320 230"
+                className="h-full w-full select-none"
+                role="img"
+                aria-label="Mapa de coordenadas IBGE das filiais"
+              >
+                {[45, 95, 145, 195].map((y) => (
+                  <line
+                    key={`h-${y}`}
+                    x1={16}
+                    y1={y}
+                    x2={304}
+                    y2={y}
+                    stroke="#CBD5E1"
+                    strokeDasharray="3 3"
+                    strokeWidth={0.8}
+                  />
+                ))}
+                {[60, 130, 200, 270].map((x) => (
+                  <line
+                    key={`v-${x}`}
+                    x1={x}
+                    y1={12}
+                    x2={x}
+                    y2={216}
+                    stroke="#CBD5E1"
+                    strokeDasharray="3 3"
+                    strokeWidth={0.8}
+                  />
+                ))}
                 {geoBranches.map((b) => {
-                  const isSelected = filial === b.nome;
+                  const cx = (b.xPct / 100) * 320;
+                  const cy = (b.yPct / 100) * 230;
+                  const active = filial === "ALL" || filial === b.nome;
+                  const isExact = filial === b.nome;
                   return (
-                    <button
+                    <g
                       key={b.filial_codigo}
-                      type="button"
+                      className="cursor-pointer"
                       onClick={() =>
                         setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
                       }
-                      className={`w-full rounded-lg border px-2.5 py-1.5 text-left transition ${
-                        isSelected
-                          ? "border-[#0066FF] bg-[#EAF3FF]/80 ring-1 ring-[#0066FF]"
-                          : "border-slate-200 bg-white hover:border-[#0066FF]/50 hover:bg-slate-50"
-                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0A1E46] truncate">
-                          <MapPin className="h-3 w-3 text-[#0066FF] shrink-0" />
-                          {b.filial_codigo} · {b.municipio}/{b.uf}
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold text-[#0066FF] shrink-0">
-                          {formatInt(b.saldoDisponivel)} pçs
-                        </span>
-                      </div>
-                      <div className="mt-0.5 flex items-center justify-between text-[10px] text-slate-500">
-                        <span className="truncate">
-                          INMET: {b.estacao_inmet ?? "—"} (
-                          {formatDecimal(Number(b.distancia_estacao_km ?? 0), 1)}{" "}
-                          km)
-                        </span>
-                        <span className="shrink-0">
-                          Dem: {formatInt(b.demandaLiquida)}
-                        </span>
-                      </div>
-                    </button>
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={b.radius}
+                        fill={isExact ? "#0A1E46" : "#0066FF"}
+                        fillOpacity={active ? 0.28 : 0.08}
+                        stroke={isExact ? "#0A1E46" : "#0066FF"}
+                        strokeWidth={isExact ? 2.5 : 1.5}
+                      />
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={4}
+                        fill={isExact ? "#F59E0B" : "#0066FF"}
+                      />
+                      <text
+                        x={cx + 8}
+                        y={cy + 3}
+                        fontSize={9}
+                        fontWeight={600}
+                        fill={active ? "#0A1E46" : "#94A3B8"}
+                      >
+                        {b.municipio ?? b.nome} ({b.uf})
+                      </text>
+                    </g>
                   );
                 })}
-              </div>
+              </svg>
             </div>
-          </ChartCard>
 
-          <ChartCard
-            title="Top Coleções em Estoque (Disponível vs. Reservado)"
-            subtitle="Clique em uma coleção para filtrar"
-            className="lg:col-span-6 h-full"
-          >
-            <div className="h-full w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={stockByCollection}
-                  layout="vertical"
-                  margin={{ top: 2, right: 18, left: 6, bottom: 2 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    type="number"
-                    tick={{ fontSize: 10, fill: "#475569" }}
-                    tickFormatter={(v) => formatInt(Number(v))}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="colecao"
-                    width={145}
-                    tick={{ fontSize: 10, fill: "#0A1E46" }}
-                  />
-                  <Tooltip
-                    formatter={(value: unknown, name: unknown) => [
-                      `${formatInt(Number(value ?? 0))} pçs`,
-                      String(name ?? ""),
-                    ]}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar
-                    dataKey="disponivel"
-                    name="Disponível"
-                    stackId="st"
-                    cursor="pointer"
-                    onClick={(entry) => {
-                      const payload = entry?.payload as
-                        | { colecao?: string }
-                        | undefined;
-                      const clicked = String(payload?.colecao ?? "");
-                      if (!clicked) return;
-                      setColecao((prev) => (prev === clicked ? "ALL" : clicked));
-                    }}
+            <div className="md:col-span-6 h-full overflow-y-auto pr-1 space-y-1.5 min-h-0">
+              {geoBranches.map((b) => {
+                const isSelected = filial === b.nome;
+                return (
+                  <button
+                    key={b.filial_codigo}
+                    type="button"
+                    onClick={() =>
+                      setFilial((prev) => (prev === b.nome ? "ALL" : b.nome))
+                    }
+                    className={`w-full rounded-lg border px-2.5 py-1.5 text-left transition ${
+                      isSelected
+                        ? "border-[#0066FF] bg-[#EAF3FF]/80 ring-1 ring-[#0066FF]"
+                        : "border-slate-200 bg-white hover:border-[#0066FF]/50 hover:bg-slate-50"
+                    }`}
                   >
-                    {stockByCollection.map((row) => (
-                      <Cell
-                        key={row.colecao}
-                        fill={
-                          colecao === "ALL" || colecao === row.colecao
-                            ? "#0066FF"
-                            : "#BFDBFE"
-                        }
-                      />
-                    ))}
-                  </Bar>
-                  <Bar
-                    dataKey="reservado"
-                    name="Reservado"
-                    stackId="st"
-                    fill="#0A1E46"
-                    radius={[0, 4, 4, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0A1E46] truncate">
+                        <MapPin className="h-3 w-3 text-[#0066FF] shrink-0" />
+                        {b.filial_codigo} · {b.municipio}/{b.uf}
+                      </span>
+                      <span className="text-[11px] font-mono font-semibold text-[#0066FF] shrink-0">
+                        {formatInt(b.saldoDisponivel)} pçs
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between text-[10px] text-slate-500">
+                      <span className="truncate">
+                        INMET: {b.estacao_inmet ?? "—"} (
+                        {formatDecimal(Number(b.distancia_estacao_km ?? 0), 1)}{" "}
+                        km)
+                      </span>
+                      <span className="shrink-0">
+                        Dem: {formatInt(b.demandaLiquida)}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-          </ChartCard>
-        </div>
+          </div>
+        );
 
-        {/* Linha 2: Correlação Sazonal Demanda x Clima */}
-        <ChartCard
-          title="Correlação Sazonal: Demanda Líquida (Varejo) × Clima (INMET)"
-          subtitle="Vendas líquidas das 5 lojas (exclui Matriz) comparadas à estação INMET"
-          rightSlot={
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setClimaView("TEMPORAL")}
-                  className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
-                    climaView === "TEMPORAL"
-                      ? "bg-white text-[#0A1E46] shadow-xs"
-                      : "text-slate-600 hover:text-[#0A1E46]"
-                  }`}
+        const estoqueColTitle =
+          "Top Coleções em Estoque (Disponível vs. Reservado)";
+        const estoqueColSubtitle = "Clique em uma coleção para filtrar";
+        const estoqueColContent = (
+          <div className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={stockByCollection}
+                layout="vertical"
+                margin={{ top: 2, right: 18, left: 6, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 10, fill: "#475569" }}
+                  tickFormatter={(v) => formatInt(Number(v))}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="colecao"
+                  width={145}
+                  tick={{ fontSize: 10, fill: "#0A1E46" }}
+                />
+                <Tooltip
+                  formatter={(value: unknown, name: unknown) => [
+                    `${formatInt(Number(value ?? 0))} pçs`,
+                    String(name ?? ""),
+                  ]}
+                />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar
+                  dataKey="disponivel"
+                  name="Disponível"
+                  stackId="st"
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    const payload = entry?.payload as
+                      | { colecao?: string }
+                      | undefined;
+                    const clicked = String(payload?.colecao ?? "");
+                    if (!clicked) return;
+                    setColecao((prev) => (prev === clicked ? "ALL" : clicked));
+                  }}
                 >
-                  Série Temporal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClimaView("DISPERSAO")}
-                  className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
-                    climaView === "DISPERSAO"
-                      ? "bg-white text-[#0A1E46] shadow-xs"
-                      : "text-slate-600 hover:text-[#0A1E46]"
-                  }`}
-                >
-                  Dispersão
-                </button>
-              </div>
-              <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setClimaMetric("TEMP")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
-                    climaMetric === "TEMP"
-                      ? "bg-white text-[#0066FF] shadow-xs"
-                      : "text-slate-600 hover:text-[#0A1E46]"
-                  }`}
-                >
-                  <Thermometer className="h-3 w-3" />
-                  Temp. (°C)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClimaMetric("CHUVA")}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
-                    climaMetric === "CHUVA"
-                      ? "bg-white text-[#0066FF] shadow-xs"
-                      : "text-slate-600 hover:text-[#0A1E46]"
-                  }`}
-                >
-                  <CloudRain className="h-3 w-3" />
-                  Chuva (mm)
-                </button>
-              </div>
+                  {stockByCollection.map((row) => (
+                    <Cell
+                      key={row.colecao}
+                      fill={
+                        colecao === "ALL" || colecao === row.colecao
+                          ? "#0066FF"
+                          : "#BFDBFE"
+                      }
+                    />
+                  ))}
+                </Bar>
+                <Bar
+                  dataKey="reservado"
+                  name="Reservado"
+                  stackId="st"
+                  fill="#0A1E46"
+                  radius={[0, 4, 4, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        );
+
+        const climaTitle =
+          "Correlação Sazonal: Demanda Líquida (Varejo) × Clima (INMET)";
+        const climaSubtitle =
+          "Vendas líquidas das 5 lojas (exclui Matriz) comparadas à estação INMET";
+        const climaRight = (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <button
+                type="button"
+                onClick={() => setClimaView("TEMPORAL")}
+                className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaView === "TEMPORAL"
+                    ? "bg-white text-[#0A1E46] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                Série Temporal
+              </button>
+              <button
+                type="button"
+                onClick={() => setClimaView("DISPERSAO")}
+                className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaView === "DISPERSAO"
+                    ? "bg-white text-[#0A1E46] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                Dispersão
+              </button>
             </div>
-          }
-          className="h-full"
-        >
+            <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <button
+                type="button"
+                onClick={() => setClimaMetric("TEMP")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaMetric === "TEMP"
+                    ? "bg-white text-[#0066FF] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                <Thermometer className="h-3 w-3" />
+                Temp. (°C)
+              </button>
+              <button
+                type="button"
+                onClick={() => setClimaMetric("CHUVA")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaMetric === "CHUVA"
+                    ? "bg-white text-[#0066FF] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                <CloudRain className="h-3 w-3" />
+                Chuva (mm)
+              </button>
+            </div>
+          </div>
+        );
+        const climaContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               {climaView === "TEMPORAL" ? (
@@ -784,8 +784,70 @@ export function EstoqueClimaPanel({
               )}
             </ResponsiveContainer>
           </div>
-        </ChartCard>
-      </div>
+        );
+
+        return (
+          <ChartFocusContainer
+            expandedId={expandedChart}
+            onSelect={setExpandedChart}
+            items={[
+              {
+                id: "mapa",
+                title: mapaTitle,
+                subtitle: mapaSubtitle,
+                content: mapaContent,
+              },
+              {
+                id: "estoque_colecoes",
+                title: estoqueColTitle,
+                subtitle: estoqueColSubtitle,
+                content: estoqueColContent,
+              },
+              {
+                id: "clima",
+                title: climaTitle,
+                subtitle: climaSubtitle,
+                rightSlot: climaRight,
+                content: climaContent,
+              },
+            ]}
+          >
+            <div className="flex-1 min-h-0 grid grid-rows-2 gap-3">
+              {/* Linha 1: Mapa IBGE + Estoque por Coleção */}
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 min-h-0 h-full">
+                <ChartCard
+                  title={mapaTitle}
+                  subtitle={mapaSubtitle}
+                  onToggleExpand={() => setExpandedChart("mapa")}
+                  className="lg:col-span-6 h-full"
+                >
+                  {mapaContent}
+                </ChartCard>
+
+                <ChartCard
+                  title={estoqueColTitle}
+                  subtitle={estoqueColSubtitle}
+                  onToggleExpand={() => setExpandedChart("estoque_colecoes")}
+                  className="lg:col-span-6 h-full"
+                >
+                  {estoqueColContent}
+                </ChartCard>
+              </div>
+
+              {/* Linha 2: Correlação Sazonal Demanda x Clima */}
+              <ChartCard
+                title={climaTitle}
+                subtitle={climaSubtitle}
+                rightSlot={climaRight}
+                onToggleExpand={() => setExpandedChart("clima")}
+                className="h-full"
+              >
+                {climaContent}
+              </ChartCard>
+            </div>
+          </ChartFocusContainer>
+        );
+      })()}
     </div>
   );
 }
