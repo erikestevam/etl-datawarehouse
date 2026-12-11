@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   BrainCircuit,
-  Clock3,
   CloudSun,
   Database,
   Factory,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 import { type BiDashboardData, loadAllBiData } from "@/lib/supabase";
 import { CadastrosPanel } from "./CadastrosPanel";
-import { CoberturaConsignadoPanel } from "./CoberturaConsignadoPanel";
 import { EstoqueClimaPanel } from "./EstoqueClimaPanel";
 import { MixGradePanel } from "./MixGradePanel";
 import { PrevisaoPanel } from "./PrevisaoPanel";
@@ -29,7 +27,6 @@ type TabId =
   | "vendas"
   | "mix"
   | "previsao"
-  | "cobertura"
   | "producao"
   | "estoque"
   | "cadastros"
@@ -44,7 +41,6 @@ const CHART_TABS: Array<{
   { id: "vendas", label: "Vendas", icon: ShoppingBag },
   { id: "mix", label: "Mix & Grade", icon: Layers },
   { id: "previsao", label: "Previsão IA", icon: BrainCircuit },
-  { id: "cobertura", label: "Cobertura & Consignado", icon: Clock3 },
   { id: "producao", label: "Produção", icon: Factory },
   { id: "estoque", label: "Estoque & Clima", icon: CloudSun },
   { id: "cadastros", label: "Cadastros", icon: PackageSearch },
@@ -249,15 +245,6 @@ export function DashboardShell() {
                   previsaoMensal={data.previsaoMensal}
                   previsaoMetricas={data.previsaoMetricas}
                   previsaoShap={data.previsaoShap}
-                />
-              )}
-              {activeTab === "cobertura" && (
-                <CoberturaConsignadoPanel
-                  filiais={data.filiais}
-                  estoque={data.estoqueGeografia}
-                  movimentos={data.movimentosMensal}
-                  clima={data.demandaClima}
-                  vendasMix={data.vendasMix}
                 />
               )}
               {activeTab === "producao" && (

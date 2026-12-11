@@ -164,17 +164,22 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
       .slice(0, 10);
   }, [filteredRows]);
 
-  const topGrupos = useMemo(() => {
-    const map = new Map<string, number>();
+  const trimestreData = useMemo(() => {
+    const quarters = ["Q1 (Jan–Mar)", "Q2 (Abr–Jun)", "Q3 (Jul–Set)", "Q4 (Out–Dez)"];
+    const base = quarters.map((q) => {
+      const row: Record<string, string | number> = { trimestre: q };
+      for (const y of activeYears) row[String(y)] = 0;
+      return row;
+    });
     for (const r of filteredRows) {
-      const grp = r.grupo_nome ?? "Sem Grupo";
-      map.set(grp, (map.get(grp) ?? 0) + Number(r.quantidade_produzida));
+      const qIdx = Math.floor((r.mes - 1) / 3);
+      if (qIdx < 0 || qIdx > 3) continue;
+      const key = String(r.ano);
+      base[qIdx][key] =
+        Number(base[qIdx][key] ?? 0) + Number(r.quantidade_produzida);
     }
-    return Array.from(map.entries())
-      .map(([nome, pecas]) => ({ nome, pecas }))
-      .sort((a, b) => b.pecas - a.pecas)
-      .slice(0, 10);
-  }, [filteredRows]);
+    return base;
+  }, [filteredRows, activeYears]);
 
   const toggleYear = (yr: number) => {
     setSelectedYears((prev) => {
@@ -465,59 +470,41 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
           </div>
         );
 
-        const gruposTitle = "Top 10 Grupos de Produto";
-        const gruposSubtitle = "Clique em um grupo para filtrar";
-        const gruposContent = (
+        const trimestresTitle = "Produção por Trimestre (Q1–Q4 por Ano)";
+        const trimestresSubtitle =
+          "Comparativo sazonal de entrada de peças acabadas por trimestre";
+        const trimestresContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={topGrupos}
-                layout="vertical"
-                margin={{ top: 2, right: 20, left: 6, bottom: 2 }}
+                data={trimestreData}
+                margin={{ top: 8, right: 16, left: 0, bottom: 2 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                 <XAxis
-                  type="number"
+                  dataKey="trimestre"
+                  tick={{ fontSize: 10.5, fill: "#475569" }}
+                />
+                <YAxis
                   tick={{ fontSize: 10, fill: "#475569" }}
                   tickFormatter={(v) => formatInt(Number(v))}
                 />
-                <YAxis
-                  type="category"
-                  dataKey="nome"
-                  width={140}
-                  tick={{ fontSize: 10, fill: "#0A1E46" }}
-                />
                 <Tooltip
-                  formatter={(value: unknown) => [
+                  formatter={(value: unknown, name: unknown) => [
                     `${formatInt(Number(value ?? 0))} pçs`,
-                    "Produção",
+                    `Ano ${String(name ?? "")}`,
                   ]}
                 />
-                <Bar
-                  dataKey="pecas"
-                  name="Peças Produzidas"
-                  radius={[0, 4, 4, 0]}
-                  cursor="pointer"
-                  onClick={(entry) => {
-                    const payload = entry?.payload as
-                      | { nome?: string }
-                      | undefined;
-                    const clicked = String(payload?.nome ?? "");
-                    if (!clicked) return;
-                    setGrupo((prev) => (prev === clicked ? "ALL" : clicked));
-                  }}
-                >
-                  {topGrupos.map((row) => (
-                    <Cell
-                      key={row.nome}
-                      fill={
-                        grupo === "ALL" || grupo === row.nome
-                          ? "#0A1E46"
-                          : "#CBD5E1"
-                      }
-                    />
-                  ))}
-                </Bar>
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                {activeYears.map((yr) => (
+                  <Bar
+                    key={yr}
+                    dataKey={String(yr)}
+                    name={String(yr)}
+                    fill={YEAR_COLORS[yr] ?? "#0A1E46"}
+                    radius={[4, 4, 0, 0]}
+                  />
+                ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -541,10 +528,10 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
                 content: colecoesContent,
               },
               {
-                id: "grupos",
-                title: gruposTitle,
-                subtitle: gruposSubtitle,
-                content: gruposContent,
+                id: "trimestres",
+                title: trimestresTitle,
+                subtitle: trimestresSubtitle,
+                content: trimestresContent,
               },
             ]}
           >
@@ -569,12 +556,12 @@ export function ProducaoPanel({ rows }: ProducaoPanelProps) {
                 </ChartCard>
 
                 <ChartCard
-                  title={gruposTitle}
-                  subtitle={gruposSubtitle}
-                  onToggleExpand={() => setExpandedChart("grupos")}
+                  title={trimestresTitle}
+                  subtitle={trimestresSubtitle}
+                  onToggleExpand={() => setExpandedChart("trimestres")}
                   className="h-full"
                 >
-                  {gruposContent}
+                  {trimestresContent}
                 </ChartCard>
               </div>
             </div>

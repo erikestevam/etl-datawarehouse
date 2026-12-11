@@ -58,7 +58,7 @@ export function EstoqueClimaPanel({
   const [ano, setAno] = useState("ALL");
   const [climaMetric, setClimaMetric] = useState<"TEMP" | "CHUVA">("TEMP");
   const [climaView, setClimaView] = useState<"TEMPORAL" | "DISPERSAO">(
-    "TEMPORAL"
+    "DISPERSAO"
   );
   const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
@@ -299,6 +299,82 @@ export function EstoqueClimaPanel({
           p.xVal !== null
       );
   }, [climateSeries, climaMetric]);
+
+  const climaStats = useMemo(() => {
+    const n = scatterData.length;
+    if (n < 2) {
+      return {
+        r: 0,
+        diffPct: 0,
+        trendLineData: [] as Array<{
+          label: string;
+          xVal: number;
+          demanda: number;
+        }>,
+      };
+    }
+
+    let sumX = 0;
+    let sumY = 0;
+    for (const p of scatterData) {
+      sumX += p.xVal;
+      sumY += p.demanda;
+    }
+    const meanX = sumX / n;
+    const meanY = sumY / n;
+
+    let num = 0;
+    let denX = 0;
+    let denY = 0;
+    let minX = scatterData[0].xVal;
+    let maxX = scatterData[0].xVal;
+
+    for (const p of scatterData) {
+      const dx = p.xVal - meanX;
+      const dy = p.demanda - meanY;
+      num += dx * dy;
+      denX += dx * dx;
+      denY += dy * dy;
+      if (p.xVal < minX) minX = p.xVal;
+      if (p.xVal > maxX) maxX = p.xVal;
+    }
+
+    const slope = denX > 0 ? num / denX : 0;
+    const intercept = meanY - slope * meanX;
+    const r = denX > 0 && denY > 0 ? num / Math.sqrt(denX * denY) : 0;
+
+    const sorted = [...scatterData].sort((a, b) => a.xVal - b.xVal);
+    const mid = Math.floor(n / 2);
+    const lowSlice = sorted.slice(0, mid);
+    const highSlice = sorted.slice(mid);
+    const avgLow =
+      lowSlice.length > 0
+        ? lowSlice.reduce((s, p) => s + p.demanda, 0) / lowSlice.length
+        : 0;
+    const avgHigh =
+      highSlice.length > 0
+        ? highSlice.reduce((s, p) => s + p.demanda, 0) / highSlice.length
+        : 0;
+    const diffPct = avgLow > 0 ? ((avgHigh - avgLow) / avgLow) * 100 : 0;
+
+    const trendLineData =
+      maxX > minX
+        ? [
+            {
+              label: "Tendência Mín",
+              xVal: minX,
+              demanda: Math.max(0, Math.round(slope * minX + intercept)),
+            },
+            {
+              label: "Tendência Máx",
+              xVal: maxX,
+              demanda: Math.max(0, Math.round(slope * maxX + intercept)),
+            },
+          ]
+        : [];
+
+    return { r, diffPct, trendLineData };
+  }, [scatterData]);
 
   const resetFilters = () => {
     setUf("ALL");
@@ -588,24 +664,26 @@ export function EstoqueClimaPanel({
           </div>
         );
 
-        const climaTitle =
-          "Correlação Sazonal: Demanda Líquida (Varejo) × Clima (INMET)";
-        const climaSubtitle =
-          "Vendas líquidas das 5 lojas (exclui Matriz) comparadas à estação INMET";
+        const climaTitle = "Impacto do Clima nas Vendas (Correlação INMET)";
+        const rSigned = `${climaStats.r >= 0 ? "+" : ""}${formatDecimal(climaStats.r, 2)}`;
+        const diffSigned = `${climaStats.diffPct >= 0 ? "+" : ""}${formatDecimal(climaStats.diffPct, 1)}%`;
+        const impactText =
+          climaMetric === "TEMP"
+            ? `r = ${rSigned} · Meses mais quentes: ${diffSigned} vendas`
+            : `r = ${rSigned} · Meses mais chuvosos: ${diffSigned} vendas`;
+        const climaSubtitle = `5 lojas varejo (exclui Matriz) · ${impactText}`;
         const climaRight = (
           <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`hidden sm:inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                climaStats.diffPct >= 0
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-rose-50 text-rose-700"
+              }`}
+            >
+              {impactText}
+            </span>
             <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-              <button
-                type="button"
-                onClick={() => setClimaView("TEMPORAL")}
-                className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
-                  climaView === "TEMPORAL"
-                    ? "bg-white text-[#0A1E46] shadow-xs"
-                    : "text-slate-600 hover:text-[#0A1E46]"
-                }`}
-              >
-                Série Temporal
-              </button>
               <button
                 type="button"
                 onClick={() => setClimaView("DISPERSAO")}
@@ -616,6 +694,17 @@ export function EstoqueClimaPanel({
                 }`}
               >
                 Dispersão
+              </button>
+              <button
+                type="button"
+                onClick={() => setClimaView("TEMPORAL")}
+                className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaView === "TEMPORAL"
+                    ? "bg-white text-[#0A1E46] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                Série Temporal
               </button>
             </div>
             <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
@@ -771,6 +860,7 @@ export function EstoqueClimaPanel({
                       );
                     }}
                   />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Scatter
                     name={
                       climaMetric === "TEMP"
@@ -780,6 +870,21 @@ export function EstoqueClimaPanel({
                     data={scatterData}
                     fill={climaMetric === "TEMP" ? "#F59E0B" : "#0EA5E9"}
                   />
+                  {climaStats.trendLineData.length === 2 && (
+                    <Scatter
+                      name="Tendência Linear"
+                      data={climaStats.trendLineData}
+                      fill="#0A1E46"
+                      line={{
+                        stroke: "#0A1E46",
+                        strokeWidth: 2,
+                        strokeDasharray: "6 4",
+                      }}
+                      shape={() => <g />}
+                      legendType="line"
+                      isAnimationActive={false}
+                    />
+                  )}
                 </ScatterChart>
               )}
             </ResponsiveContainer>
