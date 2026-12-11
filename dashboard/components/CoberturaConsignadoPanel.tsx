@@ -168,7 +168,7 @@ export function CoberturaConsignadoPanel({
           coberturaMeses,
         };
       })
-      .filter((x) => x.saldo > 0)
+      .filter((x) => x.saldo > 0 && x.giroMensal > 0)
       .sort((a, b) => b.saldo - a.saldo)
       .slice(0, 10);
   }, [estoque, vendasMix, clima, uf, filial]);
@@ -425,8 +425,8 @@ export function CoberturaConsignadoPanel({
           </ChartCard>
 
           <ChartCard
-            title="Top 10 Coleções em Estoque vs. Giro Médio Mensal"
-            subtitle="Identificação de coleções antigas paradas em loja versus velocidade de venda"
+            title="Cobertura em Meses por Coleção (Top 10 em Saldo)"
+            subtitle="Vermelho <= 4m · Verde 4–12m (Ideal) · Azul > 12m (Excesso parado)"
             className="min-h-0 h-full"
           >
             <div className="h-full w-full">
@@ -444,7 +444,7 @@ export function CoberturaConsignadoPanel({
                   <XAxis
                     type="number"
                     tick={{ fontSize: 10.5, fill: "#475569" }}
-                    tickFormatter={(v) => formatInt(Number(v))}
+                    tickFormatter={(v) => `${Number(v)}m`}
                   />
                   <YAxis
                     type="category"
@@ -453,29 +453,43 @@ export function CoberturaConsignadoPanel({
                     tick={{ fontSize: 10, fill: "#334155" }}
                   />
                   <Tooltip
-                    formatter={(value: unknown, name: unknown) => [
-                      `${formatDecimal(Number(value), 1)} pçs`,
-                      String(name ?? ""),
-                    ]}
+                    formatter={(value: unknown, _name: unknown, item) => {
+                      const row = item?.payload as
+                        | { saldo?: number; giroMensal?: number }
+                        | undefined;
+                      return [
+                        `${formatDecimal(Number(value), 1)} meses (Saldo ${formatInt(row?.saldo ?? 0)} pçs · Giro ${formatInt(row?.giroMensal ?? 0)}/mês)`,
+                        "Cobertura",
+                      ];
+                    }}
                     contentStyle={{
                       borderRadius: 10,
                       border: "1px solid #cbd5e1",
                       fontSize: 12,
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 10.5 }} />
-                  <Bar
-                    dataKey="saldo"
-                    name="Saldo Atual (pçs)"
-                    fill="#1e3a8a"
-                    radius={[0, 4, 4, 0]}
+                  <ReferenceLine
+                    x={4}
+                    stroke="#e11d48"
+                    strokeDasharray="4 4"
+                  />
+                  <ReferenceLine
+                    x={12}
+                    stroke="#2563eb"
+                    strokeDasharray="4 4"
                   />
                   <Bar
-                    dataKey="giroMensal"
-                    name="Giro Médio (pçs/mês)"
-                    fill="#059669"
+                    dataKey="coberturaMeses"
+                    name="Cobertura (Meses)"
                     radius={[0, 4, 4, 0]}
-                  />
+                  >
+                    {coberturaColecoes.map((entry) => {
+                      let color = "#059669";
+                      if (entry.coberturaMeses <= 4) color = "#e11d48";
+                      else if (entry.coberturaMeses > 12) color = "#2563eb";
+                      return <Cell key={entry.colecao} fill={color} />;
+                    })}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>

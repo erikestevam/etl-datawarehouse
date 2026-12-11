@@ -14,6 +14,8 @@ import {
   CartesianGrid,
   Cell,
   Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -130,23 +132,33 @@ export function CadastrosPanel({ resumo }: CadastrosPanelProps) {
   }, [filteredResumo]);
 
   const situacaoChart = useMemo(() => {
-    const map = new Map<
-      string,
-      { label: string; completos: number; incompletos: number }
-    >();
+    let ativosCompletos = 0;
+    let ativosIncompletos = 0;
+    let inativosCompletos = 0;
+    let inativosIncompletos = 0;
+
     for (const r of filteredResumo) {
-      const label =
-        r.situacao === "A"
-          ? "Ativos (A)"
-          : r.situacao === "I"
-            ? "Inativos (I)"
-            : r.situacao;
-      const entry = map.get(label) ?? { label, completos: 0, incompletos: 0 };
-      if (r.cadastro_completo) entry.completos += r.total_skus;
-      else entry.incompletos += r.total_skus;
-      map.set(label, entry);
+      const isAtivo = r.situacao === "A";
+      if (isAtivo && r.cadastro_completo) ativosCompletos += r.total_skus;
+      else if (isAtivo && !r.cadastro_completo) ativosIncompletos += r.total_skus;
+      else if (!isAtivo && r.cadastro_completo) inativosCompletos += r.total_skus;
+      else inativosIncompletos += r.total_skus;
     }
-    return Array.from(map.values());
+
+    return [
+      { name: "Ativos Completos", value: ativosCompletos, color: "#059669" },
+      { name: "Ativos Pendentes", value: ativosIncompletos, color: "#F59E0B" },
+      {
+        name: "Inativos Completos",
+        value: inativosCompletos,
+        color: "#2563EB",
+      },
+      {
+        name: "Inativos Pendentes",
+        value: inativosIncompletos,
+        color: "#E11D48",
+      },
+    ].filter((s) => s.value > 0);
   }, [filteredResumo]);
 
   const resetFilters = () => {
@@ -370,45 +382,39 @@ export function CadastrosPanel({ resumo }: CadastrosPanelProps) {
 
           <ChartCard
             title="Completude por Situação no ERP"
-            subtitle="Distribuição entre Ativos (A) e Inativos (I)"
+            subtitle="Proporção de SKUs completos e pendentes entre Ativos e Inativos"
             className="h-full"
           >
             <div className="h-full w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={situacaoChart}
-                  margin={{ top: 4, right: 16, left: 0, bottom: 4 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: "#0A1E46" }}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "#475569" }}
-                    tickFormatter={(v) => formatInt(Number(v))}
-                  />
+                <PieChart>
+                  <Pie
+                    data={situacaoChart}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="47%"
+                    innerRadius="50%"
+                    outerRadius="78%"
+                    paddingAngle={2}
+                  >
+                    {situacaoChart.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
                   <Tooltip
-                    formatter={(value: unknown, name: unknown) => [
-                      formatInt(Number(value ?? 0)),
-                      String(name ?? ""),
-                    ]}
+                    formatter={(value: unknown, name: unknown) => {
+                      const num = Number(value ?? 0);
+                      const pct =
+                        kpis.totalSkus > 0 ? (num / kpis.totalSkus) * 100 : 0;
+                      return [
+                        `${formatInt(num)} SKUs (${formatPercent(pct)})`,
+                        String(name ?? ""),
+                      ];
+                    }}
                   />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar
-                    dataKey="completos"
-                    name="Completos"
-                    stackId="s"
-                    fill="#0A74FF"
-                  />
-                  <Bar
-                    dataKey="incompletos"
-                    name="Incompletos"
-                    stackId="s"
-                    fill="#F59E0B"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
+                </PieChart>
               </ResponsiveContainer>
             </div>
           </ChartCard>

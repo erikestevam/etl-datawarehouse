@@ -19,6 +19,8 @@ import {
   Legend,
   Line,
   ResponsiveContainer,
+  Scatter,
+  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
@@ -50,6 +52,9 @@ export function EstoqueClimaPanel({
   const [colecao, setColecao] = useState("ALL");
   const [ano, setAno] = useState("ALL");
   const [climaMetric, setClimaMetric] = useState<"TEMP" | "CHUVA">("TEMP");
+  const [climaView, setClimaView] = useState<"TEMPORAL" | "DISPERSAO">(
+    "TEMPORAL"
+  );
 
   const ufOptions = useMemo(() => {
     const set = new Set<string>();
@@ -113,6 +118,7 @@ export function EstoqueClimaPanel({
 
   const filteredClima = useMemo(() => {
     return clima.filter((c) => {
+      if (c.filial_codigo === 1) return false;
       if (uf !== "ALL" && c.uf !== uf) return false;
       if (filial !== "ALL" && c.filial_nome !== filial) return false;
       if (ano !== "ALL" && String(c.ano) !== ano) return false;
@@ -275,6 +281,19 @@ export function EstoqueClimaPanel({
       }));
   }, [filteredClima]);
 
+  const scatterData = useMemo(() => {
+    return climateSeries
+      .map((p) => ({
+        label: p.label,
+        demanda: p.demanda,
+        xVal: climaMetric === "TEMP" ? p.tempMedia : p.chuvaMm,
+      }))
+      .filter(
+        (p): p is { label: string; demanda: number; xVal: number } =>
+          p.xVal !== null
+      );
+  }, [climateSeries, climaMetric]);
+
   const resetFilters = () => {
     setUf("ALL");
     setFilial("ALL");
@@ -358,9 +377,9 @@ export function EstoqueClimaPanel({
           icon={<Boxes className="h-4 w-4" />}
         />
         <KpiCard
-          title="Demanda Líquida"
+          title="Demanda Líquida (Varejo)"
           value={`${formatInt(climaKpis.demandaTotal)} pçs`}
-          subtitle="Vendas brutas menos devoluções"
+          subtitle="5 lojas varejo; exclui Matriz"
           accent="emerald"
           icon={<Compass className="h-4 w-4" />}
         />
@@ -570,107 +589,199 @@ export function EstoqueClimaPanel({
 
         {/* Linha 2: Correlação Sazonal Demanda x Clima */}
         <ChartCard
-          title="Correlação Sazonal: Demanda Líquida × Variáveis Climáticas (INMET)"
-          subtitle="Vendas líquidas mensais comparadas com temperatura média ou chuva da estação INMET"
+          title="Correlação Sazonal: Demanda Líquida (Varejo) × Clima (INMET)"
+          subtitle="Vendas líquidas das 5 lojas (exclui Matriz) comparadas à estação INMET"
           rightSlot={
-            <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-              <button
-                type="button"
-                onClick={() => setClimaMetric("TEMP")}
-                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
-                  climaMetric === "TEMP"
-                    ? "bg-white text-[#0066FF] shadow-xs"
-                    : "text-slate-600 hover:text-[#0A1E46]"
-                }`}
-              >
-                <Thermometer className="h-3 w-3" />
-                Temperatura (°C)
-              </button>
-              <button
-                type="button"
-                onClick={() => setClimaMetric("CHUVA")}
-                className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
-                  climaMetric === "CHUVA"
-                    ? "bg-white text-[#0066FF] shadow-xs"
-                    : "text-slate-600 hover:text-[#0A1E46]"
-                }`}
-              >
-                <CloudRain className="h-3 w-3" />
-                Chuva (mm)
-              </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setClimaView("TEMPORAL")}
+                  className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                    climaView === "TEMPORAL"
+                      ? "bg-white text-[#0A1E46] shadow-xs"
+                      : "text-slate-600 hover:text-[#0A1E46]"
+                  }`}
+                >
+                  Série Temporal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClimaView("DISPERSAO")}
+                  className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                    climaView === "DISPERSAO"
+                      ? "bg-white text-[#0A1E46] shadow-xs"
+                      : "text-slate-600 hover:text-[#0A1E46]"
+                  }`}
+                >
+                  Dispersão
+                </button>
+              </div>
+              <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setClimaMetric("TEMP")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                    climaMetric === "TEMP"
+                      ? "bg-white text-[#0066FF] shadow-xs"
+                      : "text-slate-600 hover:text-[#0A1E46]"
+                  }`}
+                >
+                  <Thermometer className="h-3 w-3" />
+                  Temp. (°C)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClimaMetric("CHUVA")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition ${
+                    climaMetric === "CHUVA"
+                      ? "bg-white text-[#0066FF] shadow-xs"
+                      : "text-slate-600 hover:text-[#0A1E46]"
+                  }`}
+                >
+                  <CloudRain className="h-3 w-3" />
+                  Chuva (mm)
+                </button>
+              </div>
             </div>
           }
           className="h-full"
         >
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart
-                data={climateSeries}
-                margin={{ top: 6, right: 18, left: 0, bottom: 2 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: "#475569" }}
-                />
-                <YAxis
-                  yAxisId="left"
-                  tick={{ fontSize: 10, fill: "#475569" }}
-                  tickFormatter={(v) => formatInt(Number(v))}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tick={{ fontSize: 10, fill: "#D97706" }}
-                  tickFormatter={(v) =>
-                    `${formatDecimal(Number(v), 0)}${
-                      climaMetric === "TEMP" ? "°C" : "mm"
-                    }`
-                  }
-                />
-                <Tooltip
-                  formatter={(value: unknown, name: unknown) => {
-                    const label = String(name ?? "");
-                    const num = Number(value ?? 0);
-                    if (label.includes("Temperatura")) {
-                      return [`${formatDecimal(num, 1)} °C`, label];
-                    }
-                    if (label.includes("Chuva")) {
-                      return [`${formatDecimal(num, 1)} mm`, label];
-                    }
-                    return [`${formatInt(num)} pçs`, label];
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar
-                  yAxisId="left"
-                  dataKey="demanda"
-                  name="Demanda Líquida (pçs)"
-                  fill="#0066FF"
-                  radius={[3, 3, 0, 0]}
-                />
-                {climaMetric === "TEMP" ? (
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="tempMedia"
-                    name="Temperatura Média (°C)"
-                    stroke="#F59E0B"
-                    strokeWidth={2.5}
-                    dot={{ r: 2.5 }}
+              {climaView === "TEMPORAL" ? (
+                <ComposedChart
+                  data={climateSeries}
+                  margin={{ top: 6, right: 18, left: 0, bottom: 2 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 10, fill: "#475569" }}
                   />
-                ) : (
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="chuvaMm"
-                    name="Chuva Total Média (mm)"
-                    stroke="#0EA5E9"
-                    strokeWidth={2.5}
-                    dot={{ r: 2.5 }}
+                  <YAxis
+                    yAxisId="left"
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
                   />
-                )}
-              </ComposedChart>
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    tick={{ fontSize: 10, fill: "#D97706" }}
+                    tickFormatter={(v) =>
+                      `${formatDecimal(Number(v), 0)}${
+                        climaMetric === "TEMP" ? "°C" : "mm"
+                      }`
+                    }
+                  />
+                  <Tooltip
+                    formatter={(value: unknown, name: unknown) => {
+                      const label = String(name ?? "");
+                      const num = Number(value ?? 0);
+                      if (label.includes("Temperatura")) {
+                        return [`${formatDecimal(num, 1)} °C`, label];
+                      }
+                      if (label.includes("Chuva")) {
+                        return [`${formatDecimal(num, 1)} mm`, label];
+                      }
+                      return [`${formatInt(num)} pçs`, label];
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Bar
+                    yAxisId="left"
+                    dataKey="demanda"
+                    name="Demanda Líquida (pçs)"
+                    fill="#0066FF"
+                    radius={[3, 3, 0, 0]}
+                  />
+                  {climaMetric === "TEMP" ? (
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="tempMedia"
+                      name="Temperatura Média (°C)"
+                      stroke="#F59E0B"
+                      strokeWidth={2.5}
+                      dot={{ r: 2.5 }}
+                    />
+                  ) : (
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="chuvaMm"
+                      name="Chuva Total Média (mm)"
+                      stroke="#0EA5E9"
+                      strokeWidth={2.5}
+                      dot={{ r: 2.5 }}
+                    />
+                  )}
+                </ComposedChart>
+              ) : (
+                <ScatterChart
+                  margin={{ top: 10, right: 20, left: 0, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    dataKey="xVal"
+                    name={climaMetric === "TEMP" ? "Temperatura Média" : "Chuva"}
+                    domain={["auto", "auto"]}
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) =>
+                      `${formatDecimal(Number(v), 0)}${
+                        climaMetric === "TEMP" ? "°C" : "mm"
+                      }`
+                    }
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="demanda"
+                    name="Demanda Líquida"
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <Tooltip
+                    cursor={{ strokeDasharray: "3 3" }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload || payload.length === 0) {
+                        return null;
+                      }
+                      const pt = payload[0]?.payload as
+                        | { label?: string; xVal?: number; demanda?: number }
+                        | undefined;
+                      if (!pt) return null;
+                      return (
+                        <div className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs shadow-sm">
+                          <p className="font-bold text-[#0A1E46]">{pt.label}</p>
+                          <p className="text-slate-600">
+                            {climaMetric === "TEMP" ? "Temp. Média" : "Chuva"}:{" "}
+                            <span className="font-semibold text-slate-900">
+                              {formatDecimal(pt.xVal ?? 0, 1)}{" "}
+                              {climaMetric === "TEMP" ? "°C" : "mm"}
+                            </span>
+                          </p>
+                          <p className="text-slate-600">
+                            Demanda Líquida:{" "}
+                            <span className="font-semibold text-[#0066FF]">
+                              {formatInt(pt.demanda ?? 0)} pçs
+                            </span>
+                          </p>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Scatter
+                    name={
+                      climaMetric === "TEMP"
+                        ? "Mês (Temp. °C × Demanda)"
+                        : "Mês (Chuva mm × Demanda)"
+                    }
+                    data={scatterData}
+                    fill={climaMetric === "TEMP" ? "#F59E0B" : "#0EA5E9"}
+                  />
+                </ScatterChart>
+              )}
             </ResponsiveContainer>
           </div>
         </ChartCard>

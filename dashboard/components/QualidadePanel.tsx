@@ -12,6 +12,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -150,7 +151,7 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
             <BarChart
               data={chartData}
               layout="vertical"
-              margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
+              margin={{ top: 8, right: 56, left: 16, bottom: 8 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
               <XAxis
@@ -175,7 +176,14 @@ export function QualidadePanel({ rows }: QualidadePanelProps) {
                 name="Registros"
                 fill="#0066FF"
                 radius={[0, 4, 4, 0]}
-              />
+              >
+                <LabelList
+                  dataKey="quantidade"
+                  position="right"
+                  formatter={(v: unknown) => formatInt(Number(v ?? 0))}
+                  style={{ fontSize: 11, fill: "#334155", fontWeight: 600 }}
+                />
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
