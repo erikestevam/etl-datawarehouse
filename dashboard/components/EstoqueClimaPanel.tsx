@@ -16,6 +16,7 @@ import {
   CartesianGrid,
   Cell,
   ComposedChart,
+  LabelList,
   Legend,
   Line,
   ResponsiveContainer,
@@ -57,9 +58,9 @@ export function EstoqueClimaPanel({
   const [colecao, setColecao] = useState("ALL");
   const [ano, setAno] = useState("ALL");
   const [climaMetric, setClimaMetric] = useState<"TEMP" | "CHUVA">("TEMP");
-  const [climaView, setClimaView] = useState<"TEMPORAL" | "DISPERSAO">(
-    "DISPERSAO"
-  );
+  const [climaView, setClimaView] = useState<
+    "FAIXAS" | "DISPERSAO" | "TEMPORAL"
+  >("FAIXAS");
   const [expandedChart, setExpandedChart] = useState<string | null>(null);
 
   const ufOptions = useMemo(() => {
@@ -376,6 +377,85 @@ export function EstoqueClimaPanel({
     return { r, diffPct, trendLineData };
   }, [scatterData]);
 
+  const faixasClimaData = useMemo(() => {
+    const tempBuckets = [
+      { faixa: "< 16°C", color: "#3b82f6", match: (v: number) => v < 16 },
+      {
+        faixa: "16–18°C",
+        color: "#0ea5e9",
+        match: (v: number) => v >= 16 && v < 18,
+      },
+      {
+        faixa: "18–20°C",
+        color: "#14b8a6",
+        match: (v: number) => v >= 18 && v < 20,
+      },
+      {
+        faixa: "20–22°C",
+        color: "#10b981",
+        match: (v: number) => v >= 20 && v < 22,
+      },
+      {
+        faixa: "22–24°C",
+        color: "#f59e0b",
+        match: (v: number) => v >= 22 && v < 24,
+      },
+      {
+        faixa: "24–26°C",
+        color: "#f97316",
+        match: (v: number) => v >= 24 && v < 26,
+      },
+      { faixa: ">= 26°C", color: "#ef4444", match: (v: number) => v >= 26 },
+    ];
+
+    const chuvaBuckets = [
+      {
+        faixa: "Seco (< 25mm)",
+        color: "#f59e0b",
+        match: (v: number) => v < 25,
+      },
+      {
+        faixa: "25–50mm",
+        color: "#38bdf8",
+        match: (v: number) => v >= 25 && v < 50,
+      },
+      {
+        faixa: "50–100mm",
+        color: "#0ea5e9",
+        match: (v: number) => v >= 50 && v < 100,
+      },
+      {
+        faixa: "100–150mm",
+        color: "#2563eb",
+        match: (v: number) => v >= 100 && v < 150,
+      },
+      { faixa: "> 150mm", color: "#1e3a8a", match: (v: number) => v >= 150 },
+    ];
+
+    const defs = climaMetric === "TEMP" ? tempBuckets : chuvaBuckets;
+    const acc = defs.map((d) => ({ ...d, sum: 0, count: 0 }));
+
+    for (const c of filteredClima) {
+      const val = climaMetric === "TEMP" ? c.temp_media : c.chuva_total_mm;
+      if (val === null || val === undefined) continue;
+      const numVal = Number(val);
+      const bucket = acc.find((b) => b.match(numVal));
+      if (bucket) {
+        bucket.sum += Number(c.demanda_liquida);
+        bucket.count += 1;
+      }
+    }
+
+    return acc
+      .filter((b) => b.count > 0)
+      .map((b) => ({
+        faixa: b.faixa,
+        color: b.color,
+        mediaVendas: Math.round(b.sum / b.count),
+        amostras: b.count,
+      }));
+  }, [filteredClima, climaMetric]);
+
   const resetFilters = () => {
     setUf("ALL");
     setFilial("ALL");
@@ -686,6 +766,17 @@ export function EstoqueClimaPanel({
             <div className="inline-flex h-7 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <button
                 type="button"
+                onClick={() => setClimaView("FAIXAS")}
+                className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
+                  climaView === "FAIXAS"
+                    ? "bg-white text-[#0A1E46] shadow-xs"
+                    : "text-slate-600 hover:text-[#0A1E46]"
+                }`}
+              >
+                Por Faixa
+              </button>
+              <button
+                type="button"
                 onClick={() => setClimaView("DISPERSAO")}
                 className={`inline-flex items-center rounded-md px-2 text-[11px] font-semibold transition ${
                   climaView === "DISPERSAO"
@@ -738,7 +829,52 @@ export function EstoqueClimaPanel({
         const climaContent = (
           <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
-              {climaView === "TEMPORAL" ? (
+              {climaView === "FAIXAS" ? (
+                <BarChart
+                  data={faixasClimaData}
+                  margin={{ top: 18, right: 16, left: 0, bottom: 2 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    dataKey="faixa"
+                    tick={{ fontSize: 10.5, fill: "#475569" }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: "#475569" }}
+                    tickFormatter={(v) => formatInt(Number(v))}
+                  />
+                  <Tooltip
+                    formatter={(value: unknown, _name: unknown, item) => {
+                      const row = item?.payload as
+                        | { amostras?: number }
+                        | undefined;
+                      return [
+                        `${formatInt(Number(value ?? 0))} pçs/mês-loja (${row?.amostras ?? 0} meses-loja)`,
+                        "Média de Vendas",
+                      ];
+                    }}
+                  />
+                  <Bar
+                    dataKey="mediaVendas"
+                    name="Média de Vendas (pçs/mês-loja)"
+                    radius={[6, 6, 0, 0]}
+                  >
+                    {faixasClimaData.map((entry) => (
+                      <Cell key={entry.faixa} fill={entry.color} />
+                    ))}
+                    <LabelList
+                      dataKey="mediaVendas"
+                      position="top"
+                      formatter={(v: unknown) => formatInt(Number(v ?? 0))}
+                      style={{
+                        fontSize: 11,
+                        fill: "#0A1E46",
+                        fontWeight: 700,
+                      }}
+                    />
+                  </Bar>
+                </BarChart>
+              ) : climaView === "TEMPORAL" ? (
                 <ComposedChart
                   data={climateSeries}
                   margin={{ top: 6, right: 18, left: 0, bottom: 2 }}
