@@ -42,32 +42,10 @@ import {
 interface PrevisaoPanelProps {
   previsaoMensal: BiPrevisaoMensal[];
   previsaoMetricas: BiPrevisaoMetrica[];
-  previsaoShap: BiPrevisaoShap[];
+  previsaoShap?: BiPrevisaoShap[];
 }
 
 const TOTAL_LABEL = "Total Varejo (5 Lojas)";
-
-const FEATURE_LABELS: Record<string, string> = {
-  media_4: "Média Móvel (4 sem.)",
-  lag_4: "Defasagem Lag 4 sem.",
-  lag_1: "Defasagem Lag 1 sem.",
-  serie: "Unidade / Filial",
-  lag_2: "Defasagem Lag 2 sem.",
-  lag_8: "Defasagem Lag 8 sem.",
-  chuva_sem: "Chuva Semanal (INMET)",
-  idade: "Idade da Coleção",
-  media_8: "Média Móvel (8 sem.)",
-  mes_alvo: "Mês Sazonal",
-  desvio_8: "Volatilidade (8 sem.)",
-  media_13: "Média Móvel (13 sem.)",
-  temp_max_sem: "Temp. Máxima (INMET)",
-  ano_colecao: "Ano da Coleção",
-  ibge_pmc_vol: "Índice Varejo IBGE PMC",
-  semana_alvo: "Semana do Ano",
-  devolucoes: "Devoluções Recentes",
-  ano_alvo: "Ano-Calendário",
-  linha: "Linha de Produto",
-};
 
 const NIVEL_LABELS: Record<string, string> = {
   linha: "Macro (Linha)",
@@ -78,7 +56,6 @@ const NIVEL_LABELS: Record<string, string> = {
 export function PrevisaoPanel({
   previsaoMensal,
   previsaoMetricas,
-  previsaoShap,
 }: PrevisaoPanelProps) {
   const [filialNome, setFilialNome] = useState(TOTAL_LABEL);
   const [janela, setJanela] = useState<"ALL" | "2025+" | "2026+">("ALL");
@@ -161,16 +138,6 @@ export function PrevisaoPanel({
       mae: xgbBest ? best.mae_xgb : best.mae_rf,
     };
   }, [metricasNivel]);
-
-  const topShap = useMemo(() => {
-    return [...previsaoShap]
-      .sort((a, b) => b.mean_abs_shap - a.mean_abs_shap)
-      .slice(0, 10)
-      .map((s) => ({
-        ...s,
-        label: FEATURE_LABELS[s.feature] ?? s.feature,
-      }));
-  }, [previsaoShap]);
 
   const hasFilters =
     filialNome !== TOTAL_LABEL || janela !== "ALL" || nivelBacktest !== "linha";
@@ -450,56 +417,6 @@ export function PrevisaoPanel({
           </div>
         );
 
-        const shapTitle =
-          "Explicabilidade do Modelo — Top 10 Variáveis (|SHAP| Médio)";
-        const shapSubtitle =
-          "Peso das defasagens de venda, clima INMET e indicadores IBGE na decisão do XGBoost";
-        const shapContent = (
-          <div className="h-full w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topShap}
-                layout="vertical"
-                margin={{ top: 4, right: 18, left: 10, bottom: 2 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#e2e8f0"
-                  horizontal={false}
-                />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 11, fill: "#475569" }}
-                  tickFormatter={(v) => formatDecimal(Number(v), 0)}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="label"
-                  width={150}
-                  tick={{ fontSize: 10.5, fill: "#334155" }}
-                />
-                <Tooltip
-                  formatter={(value: unknown) => [
-                    `${formatDecimal(Number(value), 2)} |SHAP|`,
-                    "Impacto Médio",
-                  ]}
-                  contentStyle={{
-                    borderRadius: 10,
-                    border: "1px solid #cbd5e1",
-                    fontSize: 12,
-                  }}
-                />
-                <Bar
-                  dataKey="mean_abs_shap"
-                  name="Importância |SHAP|"
-                  fill="#4f46e5"
-                  radius={[0, 4, 4, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        );
-
         return (
           <ChartFocusContainer
             expandedId={expandedChart}
@@ -518,12 +435,6 @@ export function PrevisaoPanel({
                 subtitle: wmapeSubtitle,
                 content: wmapeContent,
               },
-              {
-                id: "shap",
-                title: shapTitle,
-                subtitle: shapSubtitle,
-                content: shapContent,
-              },
             ]}
           >
             <div className="flex min-h-0 flex-1 flex-col gap-2.5">
@@ -537,25 +448,14 @@ export function PrevisaoPanel({
                 {serieContent}
               </ChartCard>
 
-              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-2">
-                <ChartCard
-                  title={wmapeTitle}
-                  subtitle={wmapeSubtitle}
-                  onToggleExpand={() => setExpandedChart("wmape")}
-                  className="min-h-0 h-full"
-                >
-                  {wmapeContent}
-                </ChartCard>
-
-                <ChartCard
-                  title={shapTitle}
-                  subtitle={shapSubtitle}
-                  onToggleExpand={() => setExpandedChart("shap")}
-                  className="min-h-0 h-full"
-                >
-                  {shapContent}
-                </ChartCard>
-              </div>
+              <ChartCard
+                title={wmapeTitle}
+                subtitle={wmapeSubtitle}
+                onToggleExpand={() => setExpandedChart("wmape")}
+                className="min-h-0 flex-1"
+              >
+                {wmapeContent}
+              </ChartCard>
             </div>
           </ChartFocusContainer>
         );
