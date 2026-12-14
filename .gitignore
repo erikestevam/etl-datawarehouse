@@ -59,3 +59,37 @@ dashboard/out/
 dashboard/.env*.local
 dashboard/.vercel/
 
+# Arquivos locais do TCC / legados (mantidos localmente, fora do repositório BI)
+tcc_latex/
+ANALISE_FITNESS_DEZ2026_ABR2027.md
+ATUALIZACAO_PROJETO_20261010.md
+CONHECIMENTO_ATUAL_20261005.md
+METODOLOGIA_RESULTADOS_TCC2.md
+PASSO_A_PASSO_COLECOES.md
+PASSO_A_PASSO_EMPRESA.md
+PASSO_A_PASSO_ESTOQUE.md
+PASSO_A_PASSO_XGBOOST.md
+PROPOSTA_FITNESS_DEZEMBRO_2026.md
+RELATORIO_DADOS15_09.md
+RESULTADO_MODELO_COLECOES.md
+STATUS_TCC.md
+roteiro_apresentacao_slides_defesa.md
+EXECUTAR_COLECOES.ps1
+EXECUTAR_EMPRESA.ps1
+EXECUTAR_XGBOOST.ps1
+runme.bat
+remover_sql_vazios.py
+sql_to_csv.py
+requirements-colecoes.txt
+requirements-xgboost.txt
+scripts/analisar_temporada_fitness.py
+scripts/analisar_temporada_verao.py
+scripts/auditar_caso_natalia.py
+scripts/build_local_db.py
+scripts/build_xgboost_dataset.py
+scripts/criar_views_sql_tcc.py
+scripts/executar_estudo_completo_tcc.py
+scripts/ingerir_base_25_10.py
+scripts/train_xgboost.py
+scripts/treinar_demanda_colecoes.py
+
