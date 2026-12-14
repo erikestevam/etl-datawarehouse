@@ -1,0 +1,494 @@
+ano,filial_codigo,filial_nome,uf,colecao_nome,vendas_brutas,devolucoes,demanda_liquida
+2024,2,Loja Jerônimo Monteiro,ES,VERÃO 24/25,2261,61,2200
+2024,2,Loja Jerônimo Monteiro,ES,LINGERIE,2179,53,2126
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2023,1460,21,1439
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2024,1032,35,997
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 22-23,1016,44,972
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2022,823,13,810
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 23-24,754,63,691
+2024,2,Loja Jerônimo Monteiro,ES,BASICO,314,8,306
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2021-2022,233,8,225
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2021,202,4,198
+2024,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 2026,152,2,150
+2024,2,Loja Jerônimo Monteiro,ES,VERÃO 25/26,147,5,142
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2021,141,0,141
+2024,2,Loja Jerônimo Monteiro,ES,PIJAMAS,119,1,118
+2024,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 25,93,6,87
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS VERAO 25/26,92,4,88
+2024,2,Loja Jerônimo Monteiro,ES,CUECA,89,0,89
+2024,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO 2022,85,6,79
+2024,2,Loja Jerônimo Monteiro,ES,INVERNO 2021,81,6,75
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2024/2,63,0,63
+2024,2,Loja Jerônimo Monteiro,ES,PIJAMA 2024,53,1,52
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2019-20,50,1,49
+2024,2,Loja Jerônimo Monteiro,ES,NAO INFORMADO,49,0,49
+2024,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO,39,0,39
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2020,39,4,35
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2019,33,0,33
+2024,2,Loja Jerônimo Monteiro,ES,INVERNO 2020,26,0,26
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2020-2021,19,1,18
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2020,17,0,17
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2016/17,15,0,15
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2017/2018,12,0,12
+2024,2,Loja Jerônimo Monteiro,ES,DIVERSOS,11,0,11
+2024,2,Loja Jerônimo Monteiro,ES,LINGERIE 2020,11,0,11
+2024,2,Loja Jerônimo Monteiro,ES,CAMISOLA,10,0,10
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2018-19,10,0,10
+2024,2,Loja Jerônimo Monteiro,ES,PRIMAVERA/VERAO,7,0,7
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2015/16,7,0,7
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS INVERNO 2026,5,0,5
+2024,2,Loja Jerônimo Monteiro,ES,LANGERIE 2016,5,0,5
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2017,4,0,4
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2017,4,0,4
+2024,2,Loja Jerônimo Monteiro,ES,COLECAO 2020/2021,3,0,3
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2018,3,0,3
+2024,2,Loja Jerônimo Monteiro,ES,INVERNO,3,0,3
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS 2019,2,0,2
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS INVERNO 2025,2,0,2
+2024,2,Loja Jerônimo Monteiro,ES,CAMISOLA 2021,1,0,1
+2024,2,Loja Jerônimo Monteiro,ES,COLECAO BIQUINI VERAO 2013/14,1,0,1
+2024,2,Loja Jerônimo Monteiro,ES,FITNESS VERAO 2013/14,1,0,1
+2024,2,Loja Jerônimo Monteiro,ES,LINGERIE 2018,1,0,1
+2024,2,Loja Jerônimo Monteiro,ES,VERAO 2012/2013,1,0,1
+2024,2,Loja Jerônimo Monteiro,ES,LINGERIE 2019,0,1,-1
+2024,3,Loja Muqui,ES,LINGERIE,998,34,964
+2024,3,Loja Muqui,ES,VERAO 22-23,747,27,720
+2024,3,Loja Muqui,ES,FITNESS 2023,658,24,634
+2024,3,Loja Muqui,ES,VERÃO 24/25,356,5,351
+2024,3,Loja Muqui,ES,FITNESS 2024,341,5,336
+2024,3,Loja Muqui,ES,FITNESS 2022,276,10,266
+2024,3,Loja Muqui,ES,VERAO 2021-2022,210,9,201
+2024,3,Loja Muqui,ES,VERAO 23-24,197,3,194
+2024,3,Loja Muqui,ES,BASICO,150,9,141
+2024,3,Loja Muqui,ES,FITNESS 2021,108,0,108
+2024,3,Loja Muqui,ES,VERÃO 25/26,88,5,83
+2024,3,Loja Muqui,ES,NAO INFORMADO,85,1,84
+2024,3,Loja Muqui,ES,VERAO 2020-2021,73,2,71
+2024,3,Loja Muqui,ES,VERAO 2019-20,62,3,59
+2024,3,Loja Muqui,ES,OUTONO/INVERNO 2022,59,3,56
+2024,3,Loja Muqui,ES,VERAO 2021,55,2,53
+2024,3,Loja Muqui,ES,PIJAMAS,50,3,47
+2024,3,Loja Muqui,ES,BASICO FITNESS 2026,44,2,42
+2024,3,Loja Muqui,ES,FITNESS 2020,43,3,40
+2024,3,Loja Muqui,ES,BASICO FITNESS 25,35,2,33
+2024,3,Loja Muqui,ES,INVERNO 2021,34,2,32
+2024,3,Loja Muqui,ES,FITNESS VERAO 25/26,27,1,26
+2024,3,Loja Muqui,ES,LANGERIE 2016,23,1,22
+2024,3,Loja Muqui,ES,CAMISOLA,20,1,19
+2024,3,Loja Muqui,ES,COLECAO 2020/2021,16,1,15
+2024,3,Loja Muqui,ES,LANGERIE 2014,16,0,16
+2024,3,Loja Muqui,ES,CUECA,14,0,14
+2024,3,Loja Muqui,ES,FITNESS 2024/2,13,0,13
+2024,3,Loja Muqui,ES,LINGERIE 2018,13,0,13
+2024,3,Loja Muqui,ES,VERAO 2020,11,0,11
+2024,3,Loja Muqui,ES,DIVERSOS,10,1,9
+2024,3,Loja Muqui,ES,INVERNO 2020,10,1,9
+2024,3,Loja Muqui,ES,VERAO 2018-19,10,1,9
+2024,3,Loja Muqui,ES,VERAO 2017/2018,9,1,8
+2024,3,Loja Muqui,ES,OUTONO/INVERNO,7,0,7
+2024,3,Loja Muqui,ES,LINGERIE 2017,6,0,6
+2024,3,Loja Muqui,ES,VERAO 2019,6,0,6
+2024,3,Loja Muqui,ES,FITNESS 2017,5,2,3
+2024,3,Loja Muqui,ES,FITNESS INVERNO 2025,5,0,5
+2024,3,Loja Muqui,ES,COLECAO NEGA RIO,4,0,4
+2024,3,Loja Muqui,ES,FITNESS 2019,4,0,4
+2024,3,Loja Muqui,ES,LINGERIE 2020,4,0,4
+2024,3,Loja Muqui,ES,LINGERIE 2019,3,0,3
+2024,3,Loja Muqui,ES,PIJAMA 2024,3,0,3
+2024,3,Loja Muqui,ES,INVERNO,2,0,2
+2024,3,Loja Muqui,ES,COLECAO INVERNO 2013,1,0,1
+2024,3,Loja Muqui,ES,FITNESS 2016,1,0,1
+2024,3,Loja Muqui,ES,LINGERIE 2013,1,0,1
+2024,3,Loja Muqui,ES,PLIE 2019,1,0,1
+2024,3,Loja Muqui,ES,PRIMAVERA/VERAO,1,0,1
+2024,3,Loja Muqui,ES,VERAO 2015/16,1,0,1
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 22-23,4352,9,4343
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 24/25,3056,87,2969
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024,2779,127,2652
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2023,1614,43,1571
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 23-24,1354,31,1323
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2022,1086,21,1065
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2021-2022,1015,14,1001
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024/2,590,3,587
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 25/26,315,3,312
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 2026,281,4,277
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 25,208,4,204
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2020-2021,163,2,161
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS VERAO 25/26,150,7,143
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2019-20,115,0,115
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2021,110,1,109
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2020,30,0,30
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2018-19,17,0,17
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2017/2018,15,0,15
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO,14,0,14
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2019,13,0,13
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2015/16,4,0,4
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2016/17,3,0,3
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,COLECAO VERAO BIQUINI 2014/15,1,0,1
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2017,1,0,1
+2024,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS INVERNO 2025,1,0,1
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2023,2425,128,2297
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2024,2371,171,2200
+2024,5,Loja São José do Rio Preto,SP,VERAO 22-23,1552,13,1539
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2022,1202,19,1183
+2024,5,Loja São José do Rio Preto,SP,VERAO 23-24,920,24,896
+2024,5,Loja São José do Rio Preto,SP,VERÃO 24/25,845,19,826
+2024,5,Loja São José do Rio Preto,SP,VERAO 2021-2022,521,0,521
+2024,5,Loja São José do Rio Preto,SP,BASICO FITNESS 2026,413,10,403
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2021,363,2,361
+2024,5,Loja São José do Rio Preto,SP,BASICO FITNESS 25,183,5,178
+2024,5,Loja São José do Rio Preto,SP,FITNESS VERAO 25/26,114,3,111
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2024/2,89,0,89
+2024,5,Loja São José do Rio Preto,SP,BASICO,86,0,86
+2024,5,Loja São José do Rio Preto,SP,VERAO 2019-20,78,0,78
+2024,5,Loja São José do Rio Preto,SP,VERÃO 25/26,48,1,47
+2024,5,Loja São José do Rio Preto,SP,VERAO 2020-2021,34,0,34
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2020,18,0,18
+2024,5,Loja São José do Rio Preto,SP,FITNESS INVERNO 2025,2,0,2
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2017,1,0,1
+2024,5,Loja São José do Rio Preto,SP,FITNESS 2019,1,0,1
+2024,5,Loja São José do Rio Preto,SP,VERAO 2017/2018,1,0,1
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2023,1536,189,1347
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024,1352,125,1227
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 23-24,1281,68,1213
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 22-23,945,49,896
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 24/25,719,51,668
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2022,308,40,268
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 2026,147,6,141
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2021-2022,147,6,141
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 25/26,92,5,87
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2020-2021,41,4,37
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024/2,36,0,36
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS VERAO 25/26,28,0,28
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 25,22,1,21
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2019-20,18,0,18
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO,4,0,4
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2020,4,0,4
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2021,2,0,2
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS INVERNO 2025,1,0,1
+2024,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2018-19,1,0,1
+2025,2,Loja Jerônimo Monteiro,ES,LINGERIE,4154,94,4060
+2025,2,Loja Jerônimo Monteiro,ES,VERÃO 25/26,3636,218,3418
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS INVERNO 2025,1635,93,1542
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2024,1386,39,1347
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2023,1231,12,1219
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 23-24,1216,87,1129
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2024/2,1173,41,1132
+2025,2,Loja Jerônimo Monteiro,ES,VERÃO 24/25,1011,148,863
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 22-23,981,47,934
+2025,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 2026,670,20,650
+2025,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 25,443,27,416
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2022,391,5,386
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS VERAO 25/26,374,12,362
+2025,2,Loja Jerônimo Monteiro,ES,PIJAMAS,357,16,341
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2021-2022,243,9,234
+2025,2,Loja Jerônimo Monteiro,ES,BASICO,226,3,223
+2025,2,Loja Jerônimo Monteiro,ES,CUECA,153,3,150
+2025,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO 2022,93,2,91
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2021,83,1,82
+2025,2,Loja Jerônimo Monteiro,ES,CAMISOLA,75,3,72
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2021,72,3,69
+2025,2,Loja Jerônimo Monteiro,ES,PIJAMA 2024,56,3,53
+2025,2,Loja Jerônimo Monteiro,ES,INVERNO 2021,54,2,52
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2019-20,50,1,49
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2020-2021,35,0,35
+2025,2,Loja Jerônimo Monteiro,ES,NAO INFORMADO,24,0,24
+2025,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO,18,0,18
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2020,17,0,17
+2025,2,Loja Jerônimo Monteiro,ES,INVERNO 2020,17,1,16
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2017/2018,17,0,17
+2025,2,Loja Jerônimo Monteiro,ES,DIVERSOS,15,0,15
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2018-19,14,0,14
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2019,12,0,12
+2025,2,Loja Jerônimo Monteiro,ES,PRIMAVERA/VERAO,11,0,11
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2015/16,10,0,10
+2025,2,Loja Jerônimo Monteiro,ES,LINGERIE 2020,9,0,9
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2016/17,7,0,7
+2025,2,Loja Jerônimo Monteiro,ES,COLECAO 2020/2021,5,0,5
+2025,2,Loja Jerônimo Monteiro,ES,INVERNO,5,0,5
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2020,4,0,4
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2016,2,0,2
+2025,2,Loja Jerônimo Monteiro,ES,FITNESS 2018,2,0,2
+2025,2,Loja Jerônimo Monteiro,ES,COLECAO BIQUINI VERAO 2013/14,1,1,0
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2012/2013,1,0,1
+2025,2,Loja Jerônimo Monteiro,ES,VERAO 2017,1,0,1
+2025,3,Loja Muqui,ES,LINGERIE,1736,53,1683
+2025,3,Loja Muqui,ES,VERÃO 25/26,708,14,694
+2025,3,Loja Muqui,ES,FITNESS 2023,518,11,507
+2025,3,Loja Muqui,ES,FITNESS 2024,518,13,505
+2025,3,Loja Muqui,ES,VERAO 22-23,493,17,476
+2025,3,Loja Muqui,ES,VERAO 23-24,477,9,468
+2025,3,Loja Muqui,ES,FITNESS INVERNO 2025,352,12,340
+2025,3,Loja Muqui,ES,FITNESS 2024/2,350,7,343
+2025,3,Loja Muqui,ES,VERÃO 24/25,242,7,235
+2025,3,Loja Muqui,ES,BASICO FITNESS 2026,228,3,225
+2025,3,Loja Muqui,ES,PIJAMAS,194,6,188
+2025,3,Loja Muqui,ES,FITNESS 2022,187,2,185
+2025,3,Loja Muqui,ES,BASICO,164,6,158
+2025,3,Loja Muqui,ES,VERAO 2021-2022,151,3,148
+2025,3,Loja Muqui,ES,BASICO FITNESS 25,132,3,129
+2025,3,Loja Muqui,ES,FITNESS 2021,113,1,112
+2025,3,Loja Muqui,ES,FITNESS VERAO 25/26,73,0,73
+2025,3,Loja Muqui,ES,VERAO 2019-20,70,4,66
+2025,3,Loja Muqui,ES,VERAO 2020-2021,67,2,65
+2025,3,Loja Muqui,ES,INVERNO 2021,47,3,44
+2025,3,Loja Muqui,ES,CAMISOLA,46,3,43
+2025,3,Loja Muqui,ES,NAO INFORMADO,44,0,44
+2025,3,Loja Muqui,ES,OUTONO/INVERNO 2022,43,2,41
+2025,3,Loja Muqui,ES,VERAO 2021,33,0,33
+2025,3,Loja Muqui,ES,COLECAO 2020/2021,31,0,31
+2025,3,Loja Muqui,ES,FITNESS 2020,25,2,23
+2025,3,Loja Muqui,ES,INVERNO 2020,23,0,23
+2025,3,Loja Muqui,ES,LANGERIE 2014,23,0,23
+2025,3,Loja Muqui,ES,DIVERSOS,21,0,21
+2025,3,Loja Muqui,ES,LANGERIE 2016,17,1,16
+2025,3,Loja Muqui,ES,VERAO 2018-19,17,0,17
+2025,3,Loja Muqui,ES,CUECA,12,1,11
+2025,3,Loja Muqui,ES,VERAO 2013/14 PRODUTOS,9,0,9
+2025,3,Loja Muqui,ES,VERAO 2020,9,0,9
+2025,3,Loja Muqui,ES,LINGERIE 2019,8,0,8
+2025,3,Loja Muqui,ES,VERAO 2017/2018,8,0,8
+2025,3,Loja Muqui,ES,COLECAO NEGA RIO,5,0,5
+2025,3,Loja Muqui,ES,LINGERIE 2018,5,0,5
+2025,3,Loja Muqui,ES,LINGERIE 2020,5,0,5
+2025,3,Loja Muqui,ES,INVERNO,4,0,4
+2025,3,Loja Muqui,ES,VERAO 2016/17,4,0,4
+2025,3,Loja Muqui,ES,FITNESS 2017,3,0,3
+2025,3,Loja Muqui,ES,LINGERIE 2017,3,0,3
+2025,3,Loja Muqui,ES,VERAO 2019,3,0,3
+2025,3,Loja Muqui,ES,COLECAO INVERNO 2013,2,0,2
+2025,3,Loja Muqui,ES,FITNESS 2019,2,0,2
+2025,3,Loja Muqui,ES,OUTONO/INVERNO,2,0,2
+2025,3,Loja Muqui,ES,PLIE 2019,2,0,2
+2025,3,Loja Muqui,ES,VERAO 2015/16,2,0,2
+2025,3,Loja Muqui,ES,COLECAO BIQUINI VERAO 2013/14,1,0,1
+2025,3,Loja Muqui,ES,COLECAO VERAO BIQUINI 2014/15,1,0,1
+2025,3,Loja Muqui,ES,PIJAMA 2024,1,0,1
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 25/26,5218,159,5059
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS INVERNO 2025,5197,278,4919
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024,3272,43,3229
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024/2,3183,115,3068
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 23-24,2138,48,2090
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2023,1586,20,1566
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 2026,1219,25,1194
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS VERAO 25/26,1118,31,1087
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 25,1038,36,1002
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 22-23,976,2,974
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 24/25,938,52,886
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2022,580,1,579
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2021-2022,300,0,300
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2021,145,1,144
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2020-2021,125,2,123
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2019-20,80,4,76
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2017/2018,21,0,21
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2020,10,0,10
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2018-19,7,2,5
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2019,5,0,5
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2015/16,5,0,5
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2016/17,5,0,5
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2017,3,0,3
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO,2,0,2
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,COLECAO VERAO BIQUINI 2014/15,1,0,1
+2025,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2016,1,0,1
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2024,2682,34,2648
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2024/2,2530,56,2474
+2025,5,Loja São José do Rio Preto,SP,FITNESS INVERNO 2025,2503,96,2407
+2025,5,Loja São José do Rio Preto,SP,BASICO FITNESS 2026,1339,33,1306
+2025,5,Loja São José do Rio Preto,SP,VERAO 23-24,1109,7,1102
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2023,948,15,933
+2025,5,Loja São José do Rio Preto,SP,VERAO 22-23,762,0,762
+2025,5,Loja São José do Rio Preto,SP,VERÃO 25/26,755,17,738
+2025,5,Loja São José do Rio Preto,SP,VERAO 2021-2022,716,0,716
+2025,5,Loja São José do Rio Preto,SP,BASICO FITNESS 25,647,35,612
+2025,5,Loja São José do Rio Preto,SP,VERÃO 24/25,521,21,500
+2025,5,Loja São José do Rio Preto,SP,FITNESS VERAO 25/26,452,1,451
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2022,170,1,169
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2021,124,0,124
+2025,5,Loja São José do Rio Preto,SP,VERAO 2020-2021,78,0,78
+2025,5,Loja São José do Rio Preto,SP,BASICO,59,0,59
+2025,5,Loja São José do Rio Preto,SP,VERAO 2019-20,37,0,37
+2025,5,Loja São José do Rio Preto,SP,FITNESS INVERNO 2026,17,0,17
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2020,3,0,3
+2025,5,Loja São José do Rio Preto,SP,VERAO 2017/2018,3,0,3
+2025,5,Loja São José do Rio Preto,SP,VERAO 2016/17,2,0,2
+2025,5,Loja São José do Rio Preto,SP,FITNESS 2019,1,0,1
+2025,5,Loja São José do Rio Preto,SP,VERAO 2018-19,1,0,1
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS INVERNO 2025,1844,81,1763
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024,1775,80,1695
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024/2,1732,100,1632
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2023,1397,55,1342
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 23-24,1252,69,1183
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 25/26,777,62,715
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 24/25,653,58,595
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 22-23,618,27,591
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 2026,484,41,443
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2022,451,45,406
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 25,433,31,402
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS VERAO 25/26,243,24,219
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2021,227,0,227
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS INVERNO 2026,81,2,79
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2021-2022,78,0,78
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO,45,0,45
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2020-2021,13,0,13
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2019-20,9,0,9
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2018-19,3,0,3
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2020,2,0,2
+2025,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2019,1,0,1
+2026,2,Loja Jerônimo Monteiro,ES,LINGERIE,2971,63,2908
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS VERAO 25/26,1821,43,1778
+2026,2,Loja Jerônimo Monteiro,ES,VERÃO 25/26,1468,135,1333
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS INVERNO 2026,1116,19,1097
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS INVERNO 2025,1050,24,1026
+2026,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 2026,984,27,957
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 26/27,714,14,700
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 22-23,583,5,578
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 23-24,565,31,534
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2024/2,555,11,544
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2024,479,2,477
+2026,2,Loja Jerônimo Monteiro,ES,BASICO,441,1,440
+2026,2,Loja Jerônimo Monteiro,ES,PIJAMAS,365,18,347
+2026,2,Loja Jerônimo Monteiro,ES,VERÃO 24/25,361,9,352
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2023,325,2,323
+2026,2,Loja Jerônimo Monteiro,ES,BASICO FITNESS 25,265,16,249
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2021-2022,219,1,218
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2022,139,0,139
+2026,2,Loja Jerônimo Monteiro,ES,CUECA,108,3,105
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2021,65,0,65
+2026,2,Loja Jerônimo Monteiro,ES,CAMISOLA,49,4,45
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2019-20,44,0,44
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2020-2021,39,0,39
+2026,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO 2022,34,0,34
+2026,2,Loja Jerônimo Monteiro,ES,NAO INFORMADO,16,0,16
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2017/2018,13,0,13
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2021,13,0,13
+2026,2,Loja Jerônimo Monteiro,ES,INVERNO 2020,11,0,11
+2026,2,Loja Jerônimo Monteiro,ES,INVERNO 2021,11,0,11
+2026,2,Loja Jerônimo Monteiro,ES,OUTONO/INVERNO,11,0,11
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2020,10,0,10
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2014/15 INVERNO,6,0,6
+2026,2,Loja Jerônimo Monteiro,ES,DIVERSOS,5,0,5
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2016/17,5,0,5
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2017,4,0,4
+2026,2,Loja Jerônimo Monteiro,ES,LINGERIE 2020,4,0,4
+2026,2,Loja Jerônimo Monteiro,ES,PIJAMA 2024,4,0,4
+2026,2,Loja Jerônimo Monteiro,ES,PRIMAVERA/VERAO,3,0,3
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2018-19,3,0,3
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2019,3,0,3
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2020,3,0,3
+2026,2,Loja Jerônimo Monteiro,ES,COLECAO 2020/2021,2,0,2
+2026,2,Loja Jerônimo Monteiro,ES,INVERNO,2,0,2
+2026,2,Loja Jerônimo Monteiro,ES,FITNESS 2019,1,0,1
+2026,2,Loja Jerônimo Monteiro,ES,VERAO 2015/16,1,0,1
+2026,3,Loja Muqui,ES,LINGERIE,1344,37,1307
+2026,3,Loja Muqui,ES,FITNESS INVERNO 2025,409,6,403
+2026,3,Loja Muqui,ES,VERÃO 25/26,355,4,351
+2026,3,Loja Muqui,ES,FITNESS VERAO 25/26,324,9,315
+2026,3,Loja Muqui,ES,FITNESS 2024/2,272,9,263
+2026,3,Loja Muqui,ES,FITNESS 2024,227,13,214
+2026,3,Loja Muqui,ES,BASICO FITNESS 2026,222,8,214
+2026,3,Loja Muqui,ES,PIJAMAS,203,13,190
+2026,3,Loja Muqui,ES,VERAO 22-23,201,4,197
+2026,3,Loja Muqui,ES,FITNESS INVERNO 2026,189,2,187
+2026,3,Loja Muqui,ES,VERAO 23-24,181,6,175
+2026,3,Loja Muqui,ES,VERÃO 24/25,160,9,151
+2026,3,Loja Muqui,ES,BASICO FITNESS 25,149,4,145
+2026,3,Loja Muqui,ES,BASICO,104,4,100
+2026,3,Loja Muqui,ES,VERAO 26/27,75,1,74
+2026,3,Loja Muqui,ES,VERAO 2021-2022,64,2,62
+2026,3,Loja Muqui,ES,FITNESS 2023,57,4,53
+2026,3,Loja Muqui,ES,FITNESS 2021,49,0,49
+2026,3,Loja Muqui,ES,FITNESS 2020,43,0,43
+2026,3,Loja Muqui,ES,CAMISOLA,35,3,32
+2026,3,Loja Muqui,ES,VERAO 2020-2021,28,3,25
+2026,3,Loja Muqui,ES,FITNESS 2022,26,1,25
+2026,3,Loja Muqui,ES,VERAO 2019-20,25,3,22
+2026,3,Loja Muqui,ES,DIVERSOS,20,0,20
+2026,3,Loja Muqui,ES,OUTONO/INVERNO 2022,19,0,19
+2026,3,Loja Muqui,ES,CUECA,18,2,16
+2026,3,Loja Muqui,ES,COLECAO 2020/2021,14,2,12
+2026,3,Loja Muqui,ES,NAO INFORMADO,14,0,14
+2026,3,Loja Muqui,ES,LANGERIE 2016,13,1,12
+2026,3,Loja Muqui,ES,INVERNO 2021,11,0,11
+2026,3,Loja Muqui,ES,VERAO 2018-19,8,0,8
+2026,3,Loja Muqui,ES,LINGERIE 2020,7,0,7
+2026,3,Loja Muqui,ES,VERAO 2017/2018,7,3,4
+2026,3,Loja Muqui,ES,INVERNO 2020,6,0,6
+2026,3,Loja Muqui,ES,OUTONO/INVERNO,4,0,4
+2026,3,Loja Muqui,ES,VERAO 2021,4,0,4
+2026,3,Loja Muqui,ES,COLECAO NEGA RIO,3,0,3
+2026,3,Loja Muqui,ES,FITNESS 2019,3,0,3
+2026,3,Loja Muqui,ES,FITNESS 2017,2,0,2
+2026,3,Loja Muqui,ES,PIJAMA 2024,2,0,2
+2026,3,Loja Muqui,ES,LINGERIE 2017,1,0,1
+2026,3,Loja Muqui,ES,LINGERIE 2019,1,1,0
+2026,3,Loja Muqui,ES,PLIE 2019,1,0,1
+2026,3,Loja Muqui,ES,VERAO 2012/2013,1,0,1
+2026,3,Loja Muqui,ES,VERAO 2020,1,0,1
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS INVERNO 2026,3868,137,3731
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS VERAO 25/26,3616,139,3477
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 25/26,2491,88,2403
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 26/27,1792,29,1763
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 2026,1789,73,1716
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS INVERNO 2025,1365,71,1294
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024,452,1,451
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERÃO 24/25,423,2,421
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 23-24,323,0,323
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 22-23,321,1,320
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,BASICO FITNESS 25,261,22,239
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2024/2,239,29,210
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2023,179,0,179
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2022,102,0,102
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2021-2022,71,0,71
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,DIVERSOS,55,0,55
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2021,41,0,41
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2020,15,0,15
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2020-2021,13,0,13
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2019-20,12,0,12
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,FITNESS 2019,5,0,5
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2017/2018,5,0,5
+2026,4,Loja Colatina (Shopping Moda Brasil),ES,VERAO 2018-19,1,0,1
+2026,5,Loja São José do Rio Preto,SP,FITNESS INVERNO 2026,2279,188,2091
+2026,5,Loja São José do Rio Preto,SP,FITNESS VERAO 25/26,2116,149,1967
+2026,5,Loja São José do Rio Preto,SP,BASICO FITNESS 2026,1316,50,1266
+2026,5,Loja São José do Rio Preto,SP,VERAO 23-24,1183,0,1183
+2026,5,Loja São José do Rio Preto,SP,VERÃO 25/26,1014,43,971
+2026,5,Loja São José do Rio Preto,SP,FITNESS INVERNO 2025,927,21,906
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2024,413,18,395
+2026,5,Loja São José do Rio Preto,SP,BASICO FITNESS 25,352,24,328
+2026,5,Loja São José do Rio Preto,SP,VERAO 22-23,291,1,290
+2026,5,Loja São José do Rio Preto,SP,VERAO 2021-2022,261,0,261
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2023,249,12,237
+2026,5,Loja São José do Rio Preto,SP,VERÃO 24/25,214,15,199
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2024/2,212,32,180
+2026,5,Loja São José do Rio Preto,SP,VERAO 26/27,200,9,191
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2022,100,2,98
+2026,5,Loja São José do Rio Preto,SP,VERAO 2020-2021,51,0,51
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2021,40,0,40
+2026,5,Loja São José do Rio Preto,SP,VERAO 2019-20,10,0,10
+2026,5,Loja São José do Rio Preto,SP,BASICO,8,0,8
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2020,3,0,3
+2026,5,Loja São José do Rio Preto,SP,VERAO 2017/2018,2,0,2
+2026,5,Loja São José do Rio Preto,SP,FITNESS 2014/15 INVERNO,1,0,1
+2026,5,Loja São José do Rio Preto,SP,VERAO 2015/16,1,0,1
+2026,5,Loja São José do Rio Preto,SP,VERAO 2016/17,1,0,1
+2026,5,Loja São José do Rio Preto,SP,VERAO 2018-19,1,0,1
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS VERAO 25/26,1919,295,1624
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS INVERNO 2026,1826,265,1561
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS INVERNO 2025,1182,117,1065
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 2026,709,84,625
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024,676,94,582
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 25/26,648,67,581
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 23-24,511,35,476
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2024/2,314,69,245
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2023,287,26,261
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO FITNESS 25,273,44,229
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERÃO 24/25,255,31,224
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2021,111,0,111
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 22-23,89,1,88
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2022,66,15,51
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2021-2022,44,0,44
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 26/27,22,0,22
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,BASICO,16,0,16
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2020,3,0,3
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,FITNESS 2019,1,0,1
+2026,6,Loja Sombrio (Shopping Litoral Sul),SC,VERAO 2020-2021,1,2,-1

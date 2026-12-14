@@ -1,0 +1,7 @@
+filial_sk,empresa_codigo,filial_codigo,nome,tipo,situacao,municipio,uf,codigo_ibge,latitude,longitude,estacao_inmet,estacao_inmet_nome,distancia_estacao_km
+1,1,1,Matriz / Fábrica,MATRIZ_FABRICA,A,Jerônimo Monteiro,ES,3203106,-20.7902,-41.3971,A617,ALEGRE,10.51
+2,1,2,Loja Jerônimo Monteiro,LOJA_FISICA,A,Jerônimo Monteiro,ES,3203106,-20.7902,-41.3971,A617,ALEGRE,10.51
+3,1,3,Loja Muqui,LOJA_FISICA,A,Muqui,ES,3203809,-20.9506,-41.3448,A617,ALEGRE,26.81
+4,1,4,Loja Colatina (Shopping Moda Brasil),LOJA_FISICA,A,Colatina,ES,3201506,-19.4934,-40.6317,A613,SANTA TERESA,55.31
+5,1,5,Loja São José do Rio Preto,LOJA_FISICA,A,São José do Rio Preto,SP,3549805,-20.8207,-49.418,A736,ARIRANHA,69.29
+6,1,6,Loja Sombrio (Shopping Litoral Sul),LOJA_FISICA,A,Sombrio,SC,4217709,-29.0878,-49.6311,A867,ARARANGUA,21.68

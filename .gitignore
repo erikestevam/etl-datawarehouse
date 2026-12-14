@@ -23,6 +23,8 @@ dados*/
 
 # Arquivos de dados brutos e planilhas
 *.csv
+!csv_bi/
+!csv_bi/*.csv
 *.xlsx
 *.xls
 *.parquet
