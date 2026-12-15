@@ -1,73 +1,124 @@
-# Entrega 2 - Implementação do Data Warehouse
+# Entrega 2 — Implementação do Data Warehouse e ETL (Modelo Estrela Puro)
 
-## Arquitetura implementada
+**Disciplina:** COM11075 – Tópicos Especiais em BD II (UFES)  
+**Aluno:** Erik Estevam  
+**Arquivo gerado:** `output/entrega2_dw_estrela.db`  
+**Diagramas:** `Banco de Dados/figuras_entrega2/`
+
+---
+
+## 1. Arquitetura implementada e organização de pastas
 
 ```text
-ERP SQLite privado (raw_*)
+ERP SQLite privado (raw_*) + Bases públicas IBGE e INMET (ext_*)
         |
-        v
-scripts/etl_entrega2.py
+        v  (leitura read-only via ATTACH)
+scripts/etl_entrega2.py + sql/schema_estrela.sql
         |
-        +-- padronização e desdobramento das grades
-        +-- dimensões e fatos em SQLite
-        +-- regras de qualidade e arquivo de validação
+        +-- Unificação Produto + Variante em dim_produto (sem floco de neve)
+        +-- Enriquecimento de dim_filial com IBGE (município/UF) + estação INMET
+        +-- Desdobramento das grades Q01..Q14 por SKU
+        +-- Classificação operacional composta (filial + código) e sinal físico
+        +-- Exclusão auditada de movimentos cancelados (MOV_SIT = 'C')
+        +-- Carga das 6 dimensões, 6 fatos e 6 views semânticas
+        +-- Validação automática + PRAGMA foreign_key_check
         v
-output/entrega2_dw_estrela.db
+output/entrega2_dw_estrela.db  +  output/entrega2_validacao.json
 ```
 
-O processo recebe um SQLite com as tabelas brutas `raw_*`, cria outro SQLite e mantém as fontes sem alteração. Ele é reexecutável porque o destino só é recriado quando o parâmetro `--replace` é informado.
+Estrutura organizada no projeto:
 
-## Modelo estrela
+- `sql/schema_estrela.sql`: DDL completo do Data Warehouse em Modelo Estrela Puro, índices e 6 *views* semânticas (`vw_kpi_*` e `vw_demanda_clima_diaria`).
+- `scripts/etl_entrega2.py`: processo ETL reexecutável em Python (`sqlite3`), idempotente com a flag `--replace`, sem alterar o banco de origem.
+- `scripts/gerar_diagramas_entrega2.py`: geração dos diagramas de Modelo Estrela e Arquitetura ETL.
+- `docs/ENTREGA_2.md` e `docs/EXEMPLOS_TRANSFORMACAO.md`: documentação técnica e exemplos antes/depois.
+- `Banco de Dados/Entrega_2_Data_Warehouse_Estrela.pptx` e `apresentacoes/Entrega_2_ETL_Data_Warehouse.pptx`: apresentação completa da Etapa 2.
 
-`dim_produto` é a dimensão única de produto. Seu grão é **empresa + código de produto + posição do tamanho**. Assim, o mesmo registro reúne os atributos que antes poderiam ficar em Produto e Variante: descrição, modelo, coleção, grupo, cor, grade, tamanho, código de barras, EAN e situação. Nenhuma tabela fato possui chave para uma dimensão Variante.
+---
 
-| Tabela | Grão | Medidas principais |
-|---|---|---|
-| `fato_movimento_estoque` | item de movimento e SKU | entrada, saída e quantidade assinada |
-| `fato_estoque_snapshot` | data de referência, SKU, filial e local | quantidade disponível e reservada |
-| `fato_producao` | item de produção e SKU | quantidade produzida |
-| `fato_qualidade_etl` | execução e regra de qualidade | quantidade de registros |
+## 2. Modelo Estrela Puro (sem Floco de Neve)
 
-As dimensões Tempo, Filial, Operação, Local e Carga ficam ligadas diretamente aos fatos. Filial e Local preservam as chaves naturais do ERP, enquanto as chaves substitutas do DW são inteiras.
+Por definição de projeto, **Produto e Variante foram unificados em uma única tabela dimensão (`dim_produto`)**, evitando subdimensões normalizadas em floco de neve. Da mesma forma, **Filial, Município/UF (IBGE) e Estação INMET** foram consolidados diretamente em `dim_filial`.
 
-## Transformações
+### Dimensões conformadas (6 tabelas)
 
-1. As quantidades `Q01` a `Q14` do ERP são desdobradas em uma linha por posição de tamanho com quantidade diferente de zero.
-2. As fontes de SKU são reunidas a partir de código de barras, itens de movimento e saldos por local. Isso impede perder um SKU histórico sem código de barras atual.
-3. Produto, modelo, coleção, grupo, cor, grade e tamanho são carregados na única `dim_produto`.
-4. As operações recebem classificação e sinal de estoque. Entradas usam `+1`, saídas usam `-1` e operações sem efeito físico usam `0`.
-5. Movimentos cancelados (`MOV_SIT = 'C'`) não entram na tabela fato.
-6. O saldo de `raw_produtolocal` recebe a data de referência informada no comando. Ele é um snapshot, não uma série diária histórica.
-7. Regras de qualidade são gravadas no DW e exportadas para JSON.
+| Dimensão | Grão / Chave | Principais atributos | Registros |
+|---|---|---|---:|
+| `dim_produto` | `produto_sk` (empresa + produto + posição grade) | `produto_nome`, `modelo_*`, `grupo_*`, `colecao_*`, `cor_*`, `grade_*`, `tamanho_nome`, `codigo_barras`, `ean`, `situacao`, `cadastro_completo`, `atributos_ausentes` | 74.980 |
+| `dim_filial` | `filial_sk` (empresa + filial) | `nome`, `tipo`, `municipio`, `uf`, `codigo_ibge`, `latitude`, `longitude`, `estacao_inmet`, `distancia_estacao_km` | 6 |
+| `dim_tempo` | `tempo_sk` (`YYYYMMDD`) | `data`, `ano`, `trimestre`, `mes`, `ano_mes`, `semana_iso`, `dia_semana`, `eh_fim_mes` (dias 26–31) | 1.313 |
+| `dim_operacao` | `operacao_sk` (empresa + filial + operação) | `nome`, `classificacao` (`VENDA`, `DEVOLUCAO_VENDA`, `TRANSFERENCIA_ENTRADA`, `TRANSFERENCIA_SAIDA`, `REMESSA_CONSIGNADO`, etc.), `sinal_estoque` (`-1`, `0`, `+1`) | 190 |
+| `dim_local` | `local_sk` (empresa + filial + local) | `nome`, `situacao` | 8 |
+| `dim_carga` | `carga_sk` (execução ETL) | `fonte`, `arquivo_origem`, `carregado_em`, `observacao` | 1 |
 
-Os exemplos publicados usam apenas estrutura e valores fictícios; exportações do ERP, identificadores comerciais e dados financeiros não fazem parte do repositório.
+### Tabelas Fato (6 tabelas)
 
-## Demonstração de carga executada
+| Tabela Fato | Grão | Dimensões conectadas | Medidas principais | Registros |
+|---|---|---|---|---:|
+| `fato_movimento_estoque` | Item de movimento × SKU | Tempo, Produto, Filial, Operação, Local, Carga | `quantidade_entrada`, `quantidade_saida`, `quantidade_assinada` | 742.355 |
+| `fato_producao` | Item de produção × SKU | Tempo, Produto, Filial, Carga | `quantidade_produzida` | 85.146 |
+| `fato_estoque_snapshot` | Data ref. × SKU × Filial × Local | Tempo, Produto, Filial, Local, Carga | `quantidade_disponivel`, `quantidade_reservada` | 24.256 |
+| `fato_clima_diario` | Dia × Filial (INMET) | Tempo, Filial, Carga | `temp_media`, `temp_max`, `temp_min`, `chuva_total_mm`, `umidade` | 6.024 |
+| `fato_mercado_pmc` | Mês × Território × Variável (IBGE 8882) | Tempo, Carga | `valor_indice` | 15.312 |
+| `fato_qualidade_etl` | Regra de qualidade por carga | Carga | `quantidade_registros` | 14 |
 
-A carga foi executada contra `database/tcc_demanda_25_10.db`, com snapshot datado de 25/10/2026. Resultado:
+### Camada Semântica (6 *Views* para BI)
 
-| Indicador | Resultado |
-|---|---:|
-| SKUs na dimensão produto | 74.378 |
-| Filiais | 6 |
-| Fatos de movimento carregados | 742.355 |
-| Fatos de snapshot carregados | 24.256 |
-| Fatos de produção carregados | 82.953 |
-| Itens sem SKU no DW | 0 |
-| Itens com data inválida | 0 |
-| Movimentos cancelados excluídos | 571 |
+- `vw_kpi_completude_cadastros`: apura 74.980 SKUs (16.801 produtos-base), com **99,07%** completos (74.283) e 697 incompletos.
+- `vw_kpi_producao_mensal`: produção agregada por ano/mês, coleção, grupo e filial (606 linhas).
+- `vw_kpi_transferencias_fluxo`: entradas e saídas de transferência por mês e filial (228 linhas).
+- `vw_kpi_estoque_geografia`: snapshot por filial, município, UF, estação INMET e coleção (206 linhas).
+- `vw_kpi_qualidade_carga`: trilha completa das 14 regras de auditoria da carga.
+- `vw_demanda_clima_diaria`: cruzamento diário de demanda líquida com temperatura e chuva (3.495 linhas).
 
-Também foi executado `PRAGMA foreign_key_check`, sem violações. O arquivo local `output/entrega2_validacao.json` registra essas contagens ao final de cada execução.
+---
 
-## Dificuldades e decisões
+## 3. Principais transformações realizadas no ETL
 
-| Situação | Decisão adotada |
+1. **Unificação Produto + Variante em `dim_produto`:** reúne código de produto, modelo, coleção, grupo, cor, grade, posição de tamanho, nome do tamanho, código de barras e EAN em um único registro de SKU, calculando ainda `cadastro_completo` e `atributos_ausentes`.
+2. **Desdobramento das grades `Q01` a `Q14`:** converte colunas horizontais de tamanho em linhas atômicas nos fatos de movimento, produção e snapshot, descartando posições com quantidade igual a zero.
+3. **Resgate de SKUs históricos:** constrói `sku_origem` pela união (`UNION`) de `raw_codigobarras`, `raw_movimentoitens`, `raw_produtolocal` e `raw_movimentoproducaoitens`, impedindo perda de itens antigos sem código de barras atual.
+4. **Classificação operacional sensível à filial:** resolve conflitos em que o mesmo código (`OPC_COD = 11`) significa `VENDA` na matriz (Filial 1) e `TRANSFERENCIA_SAIDA` nas lojas (Filiais 2–6), atribuindo corretamente `sinal_estoque` (`-1`, `0`, `+1`).
+5. **Exclusão auditada de cancelados:** movimentos com `MOV_SIT = 'C'` (571 movimentos) não entram em `fato_movimento_estoque` e são registrados em `fato_qualidade_etl`.
+6. **Enriquecimento e integração IBGE + INMET:** incorpora municípios/IBGE e estações meteorológicas diretamente em `dim_filial` e carrega séries históricas em `fato_clima_diario` e `fato_mercado_pmc` ligadas à `dim_tempo`.
+
+---
+
+## 4. Demonstração da carga executada e validação
+
+Comando reexecutável:
+
+```bash
+python3 scripts/etl_entrega2.py \
+  --source database/tcc_demanda_25_10.db \
+  --target output/entrega2_dw_estrela.db \
+  --validation output/entrega2_validacao.json \
+  --reference-date 2026-10-25 \
+  --replace
+```
+
+A execução foi realizada duas vezes consecutivas para comprovar idempotência (zero diferenças entre execuções), resultando em:
+
+- `foreign_key_violations`: **0** (`PRAGMA foreign_key_check`)
+- `itens_com_data_invalida`: **0**
+- `itens_sem_sku_no_dw`: **0**
+- `movimentos_cancelados_excluidos`: **571**
+- `dim_produto_sku`: **74.980** (`74.283` completos / `697` incompletos)
+- `fatos_movimento_carregados`: **742.355**
+- `fatos_producao_carregados`: **85.146**
+- `fatos_snapshot_carregados`: **24.256**
+- `fatos_clima_carregados`: **6.024**
+- `fatos_pmc_carregados`: **15.312**
+
+---
+
+## 5. Dificuldades encontradas e soluções adotadas
+
+| Dificuldade | Solução adotada |
 |---|---|
-| O cadastro atual pode não ter código de barras de SKU histórico | A dimensão coleta tamanhos também de movimentos e saldos, mantendo o SKU histórico. |
-| Uma ordem de produção pode conter itens repetidos para o mesmo SKU | O fato preserva `item_producao_codigo`; o ETL não agrega linhas sem uma regra de negócio. |
-| Saldo não possui histórico diário confiável | O DW registra apenas o snapshot com sua data de referência. Não transforma ausência de histórico em saldo zero. |
-| Dados empresariais são privados | Bancos, arquivos brutos e saídas locais estão no `.gitignore`; são versionados código, DDL e documentação. |
-
-## Próxima etapa
-
-As consultas do Power BI devem usar o DW gerado. Indicadores de saldo devem sempre exibir a data de referência. A conciliação documental de transferências pode ser acrescentada em uma iteração posterior quando houver uma regra aprovada para parear origem e destino.
+| Risco de o modelo virar Floco de Neve ao separar `DimProduto` e `DimVariante` (e `DimFilial` e `DimGeografia`) | Unificação de Produto + Variante na dimensão única `dim_produto` (grão SKU) e inclusão de município/UF/IBGE/INMET em `dim_filial`. |
+| Mesmo código de operação (`OPC_COD = 11`) com significados distintos entre Matriz e Lojas | Classificação composta por `(empresa, filial, operacao_codigo)` em `dim_operacao`, preservando sinal físico e categoria corretos. |
+| Grade de tamanhos em colunas horizontais (`Q01` a `Q14`) no ERP legado | Visões temporárias de *unpivot* (`item_tamanho`, `estoque_tamanho`, `producao_tamanho`) normalizando apenas quantidades não nulas. |
+| SKUs antigos movimentados sem código de barras vigente em `raw_codigobarras` | Coleta de `sku_origem` por `UNION` entre código de barras, movimentos, saldos e produção, zerando órfãos (`itens_sem_sku_no_dw = 0`). |
+| Ausência de série histórica diária de estoque no ERP | Modelagem explícita como *snapshot* pontual (`fato_estoque_snapshot`) ancorado em `data_referencia`, sem inventar saldo histórico. |
+| Sigilo comercial e financeiro da empresa | Exclusão total de preços, custos e descontos do DW, mantendo no Git apenas código, DDL, validações e exemplos fictícios. |

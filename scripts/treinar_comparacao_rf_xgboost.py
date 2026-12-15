@@ -26,7 +26,8 @@ MODELS_DIR.mkdir(parents=True, exist_ok=True)
 CATS = ['serie', 'linha']
 NUMS = ['ano_colecao', 'idade', 'lag_1', 'lag_2', 'lag_4', 'lag_8',
         'media_4', 'media_8', 'media_13', 'desvio_8', 'frequencia_8',
-        'devolucoes', 'mes_alvo', 'semana_alvo', 'ano_alvo', 'horizonte']
+        'devolucoes', 'mes_alvo', 'semana_alvo', 'ano_alvo', 'horizonte',
+        'tem_fim_mes', 'dias_fim_mes', 'sin_sem', 'cos_sem']
 FEATURES = CATS + NUMS
 
 
@@ -59,6 +60,15 @@ def compute_features(series, horizon):
         g['semana_alvo'] = g.data_alvo.dt.isocalendar().week.astype(int)
         g['ano_alvo'] = g.data_alvo.dt.year
         g['horizonte'] = horizon
+        dias_fim = np.zeros(len(g), dtype=int)
+        for offset in range(7):
+            d = (g['data_alvo'] - pd.Timedelta(days=offset)).dt.day
+            dias_fim += (d >= 26).astype(int)
+        g['dias_fim_mes'] = dias_fim
+        g['tem_fim_mes'] = (dias_fim > 0).astype(int)
+        ang = 2.0 * np.pi * g['semana_alvo'].to_numpy(dtype=float) / 52.0
+        g['sin_sem'] = np.sin(ang)
+        g['cos_sem'] = np.cos(ang)
         parts.append(g)
     return pd.concat(parts, ignore_index=True)
 
@@ -117,10 +127,11 @@ def main():
                 num_vals = frame[NUMS].fillna(0).to_numpy()
                 return np.hstack([cat_enc, num_vals])
 
-            # 1. XGBoost
+            # 1. XGBoost (Regressao Tweedie p=1.4)
             params_xgb = dict(
-                objective='reg:squarederror',
-                eval_metric='mae',
+                objective='reg:tweedie',
+                tweedie_variance_power=1.4,
+                eval_metric='tweedie-nloglik@1.4',
                 tree_method='hist',
                 enable_categorical=True,
                 learning_rate=0.04,
